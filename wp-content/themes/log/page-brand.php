@@ -49,7 +49,7 @@ the_post();
 		</section>
 	<?php else : ?>
 		<?php
-		foreach ( [ 'cover', 'idea', 'logo', 'color-type', 'line', 'visual', 'social', 'closing' ] as $chapter ) {
+		foreach ( [ 'cover', 'idea', 'examples', 'logo', 'color-type', 'line', 'visual', 'social', 'closing' ] as $chapter ) {
 			get_template_part( 'template-parts/brand/' . $chapter );
 		}
 		?>

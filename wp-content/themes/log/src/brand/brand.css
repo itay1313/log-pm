@@ -118,21 +118,43 @@ img, svg { display: block; max-width: 100%; }
 .bk-lede { max-width: calc(980 * var(--q)); margin-top: calc(8 * var(--q)); font-size: var(--fs-lede); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 .bk-note { margin-top: auto; padding-top: calc(14 * var(--q)); font-size: var(--fs-p); color: var(--muted); }
 .bk-cap { font: var(--fw-medium) var(--fs-cap)/1.4 var(--font-display); color: var(--muted); }
-.bk-num { display: block; font: var(--fw-light) calc(34 * var(--q))/1 var(--font-figure); letter-spacing: var(--track-figure); color: var(--rule); }
+/* A number has one style in the whole book (06, "מספרים"): Assistant Light, figures of one width, a little tighter. */
+.bk-num { display: block; font: var(--fw-light) calc(34 * var(--q))/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--muted); }
 .bk-page h3 { font: var(--fw-bold) var(--fs-h3)/1.2 var(--font-display); letter-spacing: -0.01em; }
 .bk-page li > p, .bk-page h3 + p { color: var(--muted); }
 
-/* The folio closes every sheet at 672: the logo's mark at the end side, the book and the page number at the start. */
+/*
+ * The folio closes every sheet at 672, the way every LOG slide closes (07, "פוטר"). Its line runs edge to edge: orange
+ * from the start edge for as far into the book as the page is (--p, from main.js), then it runs out into grey through
+ * the short smear. Under it, from the start side: LOG's O with the book's quarter in orange, the page number over the
+ * total, the chapter; the logo's mark at the end side.
+ */
 .bk-folio {
+  --p: 0;
   position: relative; z-index: 1;
-  display: flex; align-items: center; justify-content: space-between; flex: none;
+  display: flex; align-items: center; gap: calc(12 * var(--u)); flex: none;
   height: calc(48 * var(--u)); margin-top: auto;
-  border-top: var(--hair) solid var(--rule);
   font: var(--fw-medium) calc(12 * var(--u))/1 var(--font-display); color: var(--muted);
 }
-.bk-folio .logo { --logo-w: calc(48 * var(--u)); min-width: 0; }
-.bk-folio__n { font-style: normal; font-variant-numeric: tabular-nums; }
-.bk-folio__n::before { content: counter(bk-page, decimal-leading-zero); }
+.bk-folio::before {
+  content: ''; position: absolute; top: 0; inset-inline: calc(-1 * var(--m)); height: var(--line-w);
+  background: linear-gradient(to left, var(--works) calc(var(--m) + (100% - 2 * var(--m)) * var(--p)), var(--rule) calc(var(--m) + (100% - 2 * var(--m)) * var(--p) + var(--switch-blend)));
+}
+.bk-folio .logo { --logo-w: calc(48 * var(--u)); min-width: 0; margin-inline-start: auto; }
+.bk-folio__o .bk-quarters { width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
+.bk-folio__n { display: flex; align-items: baseline; gap: calc(3 * var(--u)); font: var(--fw-light) calc(19 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--ink); }
+.bk-folio__n i { font-style: normal; }
+.bk-folio__n i::before { content: counter(bk-page, decimal-leading-zero); }
+.bk-folio__n small { font-size: calc(12 * var(--u)); color: var(--muted); }
+.bk-folio__n small:not(:empty)::before { content: '/ '; }
+.bk-folio__name { padding-inline-start: calc(12 * var(--u)); border-inline-start: var(--hair) solid var(--rule); }
+
+/* LOG's O as an instrument: four quarters in the thin line. Done ones in the line, the one that is "here" orange, the
+   ones still ahead in a fainter grey. */
+.bk-quarters { display: block; overflow: visible; fill: none; }
+.bk-quarters .q { stroke: var(--rule); stroke-width: calc(150 / var(--quarters-n, 18)); stroke-linecap: butt; }
+.bk-quarters .q.is-done { stroke: var(--muted); }
+.bk-quarters .q.is-on { stroke: var(--works); }
 .bk-page > :nth-last-child(2):not(.bk-note) { margin-bottom: calc(22 * var(--q)); }
 
 /* A structural line: in the flow, bleeding past the margins to both edges. */
@@ -170,8 +192,8 @@ img, svg { display: block; max-width: 100%; }
 .bk-rules { display: grid; align-content: start; font-size: var(--fs-p); }
 .bk-rules li { position: relative; padding: calc(11 * var(--q)) 0; padding-inline-start: calc(22 * var(--q)); border-bottom: var(--hair) solid var(--rule); line-height: 1.45; }
 .bk-rules li:last-child { border-bottom: 0; }
-.bk-rules li::before { content: ''; position: absolute; inset-inline-start: 0; top: calc(11 * var(--q) + .72em - 4 * var(--q)); width: calc(8 * var(--q)); height: calc(8 * var(--q)); border-radius: 50%; background: var(--ink); }
-.bk-rules li.is-key::before { background: var(--works); }
+.bk-rules li::before { content: ''; position: absolute; inset-inline-start: 0; top: calc(11 * var(--q) + .72em - 4 * var(--q)); width: calc(12 * var(--q)); height: calc(8 * var(--q)); background: linear-gradient(var(--muted), var(--muted)) 50% 50% / 100% var(--line-w) no-repeat; }
+/* A bullet is a short stroke of the thin line, grey, the same on every page: the dot is the headline's, never a list's. */
 .bk-rules b { font-family: var(--font-display); font-weight: var(--fw-bold); }
 .bk-rules--2 { grid-template-columns: 1fr 1fr; column-gap: calc(48 * var(--q)); }
 .bk-rules--2 li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
@@ -200,11 +222,12 @@ img, svg { display: block; max-width: 100%; }
 
 .bk-opener { padding: 0; }
 .bk-opener .bk-photo img { object-position: 50% var(--focus, 50%); }
-/* The number is a thin line that closes, like every circle in the language: an outline, however big. */
+/* The chapter's number in the book's one figure style (Assistant Light), only very large: a tint of the paper colour
+   laid over the place, the way the grey layer is. Not an outline: an outlined heavy face was a third style of number. */
 .bk-opener__n {
-  position: absolute; z-index: 0; left: calc(34 * var(--u)); bottom: calc(-118 * var(--u)); direction: ltr;
-  font: var(--fw-headline) calc(640 * var(--u))/.8 var(--font-headline); letter-spacing: var(--track-headline);
-  color: transparent; -webkit-text-stroke: var(--line-w) color-mix(in srgb, var(--night-ink) 46%, transparent);
+  position: absolute; z-index: 0; left: calc(150 * var(--u)); bottom: calc(117 * var(--u)); direction: ltr;
+  font: var(--fw-light) calc(520 * var(--u))/.74 var(--font-figure); letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--night-ink) 9%, transparent);
   user-select: none;
 }
 .bk-opener__body { position: absolute; z-index: 1; inset-inline: var(--m); bottom: calc((720 - var(--y)) * var(--u) + 26 * var(--u)); }
@@ -275,20 +298,28 @@ img, svg { display: block; max-width: 100%; }
 .bk-how__grid li { padding-top: calc(18 * var(--u)); border-top: var(--hair) solid var(--rule); }
 .bk-how__grid h3 { margin-block: calc(12 * var(--u)) calc(6 * var(--u)); font-size: calc(22 * var(--u)); }
 
-.bk-junction__road { margin-top: calc(84 * var(--u)); }
-.bk-junction__words { display: grid; grid-template-columns: repeat(3, 1fr); }
-.bk-junction__words li { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: calc(18 * var(--u)); align-items: center; padding-top: calc(44 * var(--u)); }
-.bk-junction__tick { position: absolute; inset-inline-start: 0; top: calc(-18 * var(--u) - var(--line-w) / 2); width: var(--line-w); height: calc(36 * var(--u)); background: var(--ink); }
-.bk-junction__words li.is-key::before { content: ''; position: absolute; z-index: 1; inset-inline-start: calc(var(--dot) / -2 + var(--line-w) / 2); top: calc(var(--dot) / -2 - var(--line-w) / 2); width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--works); }
-.bk-junction__words .bk-num { grid-row: span 2; font-size: calc(64 * var(--u)); }
-.bk-junction__words h3 { font: var(--fw-headline) calc(40 * var(--u))/1 var(--font-headline); letter-spacing: var(--track-headline); align-self: end; }
-.bk-junction__words p { font-size: calc(17 * var(--u)); align-self: start; }
+/* The axis: the line edge to edge, three stations each in the middle of its third. Every station has the same tick
+   through the line; its number stands over the line, its words under it. The dot sits on the line, on the tick of the
+   station the sentence is about, and nowhere else. */
+.bk-junction__road { position: relative; margin-top: calc(150 * var(--u)); }
+.bk-junction__words { position: absolute; inset: calc(-62 * var(--u)) 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.bk-junction__words li { position: relative; display: grid; justify-items: center; grid-template-rows: calc(62 * var(--u)) auto auto; }
+.bk-junction__words .bk-num { align-self: start; font-size: calc(40 * var(--u)); color: var(--muted); }
+.bk-junction__tick { position: absolute; top: calc(62 * var(--u) - 14 * var(--u)); left: calc(50% - var(--line-w) / 2); width: var(--line-w); height: calc(28 * var(--u)); background: var(--ink); }
+.bk-junction__words li.is-key::before { content: ''; position: absolute; z-index: 1; left: calc(50% - var(--dot) / 2); top: calc(62 * var(--u) + var(--line-w) / 2 - var(--dot) / 2); width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--works); }
+.bk-junction__words h3 { margin-top: calc(44 * var(--u)); font: var(--fw-headline) calc(56 * var(--u))/1 var(--font-headline); letter-spacing: var(--track-headline); }
+.bk-junction__words p { margin-top: calc(14 * var(--u)); font-size: calc(20 * var(--u)); }
 
-.bk-vision__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(40 * var(--u)); margin-top: calc(48 * var(--u)); }
-.bk-vision__cols > div { padding-top: calc(18 * var(--u)); border-top: var(--hair) solid var(--rule); }
-.bk-statement { margin-top: calc(14 * var(--u)); font: var(--fw-headline) calc(32 * var(--u))/1.14 var(--font-headline); letter-spacing: var(--track-headline); text-wrap: balance; }
-.bk-statement--big { font-size: calc(68 * var(--u)); line-height: .98; letter-spacing: var(--track-headline); padding-bottom: .08em; }
-.bk-vision__text { margin-top: calc(14 * var(--u)); color: var(--muted); }
+/* Vision and mission are read: Assistant ExtraBold in two wide columns. The leading idea is remembered: one line,
+   as large as the sheet allows, the place showing through its letters. */
+.bk-vision__cols { display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); margin-top: calc(34 * var(--u)); }
+.bk-vision__cols > div + div { padding-inline-start: calc(32 * var(--u)); border-inline-start: var(--hair) solid var(--rule); }
+.bk-statement { margin-top: calc(12 * var(--u)); max-width: 19em; font: var(--fw-subhead) calc(34 * var(--u))/1.2 var(--font-display); letter-spacing: var(--track-heading); text-wrap: balance; }
+.bk-vision__lead { margin-top: auto; }
+.bk-vision__lead .bk-line { margin-bottom: calc(22 * var(--u)); background: var(--rule); }
+.bk-vision__idea { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(48 * var(--u)); margin-top: calc(4 * var(--u)); }
+.bk-statement--big { flex: none; margin: 0; max-width: none; font: var(--fw-headline) calc(132 * var(--u))/.9 var(--font-headline); letter-spacing: var(--track-headline); padding-bottom: .08em; white-space: nowrap; }
+.bk-vision__text { flex: 0 1 calc(360 * var(--u)); min-width: calc(300 * var(--u)); margin-bottom: calc(16 * var(--u)); font-size: calc(19 * var(--u)); color: var(--muted); text-wrap: pretty; }
 
 .bk-values .bk-rows, .bk-writing .bk-rows { margin-top: calc(34 * var(--u)); }
 .bk-values .bk-rows li { padding-block: calc(21 * var(--u)); }
@@ -298,30 +329,24 @@ img, svg { display: block; max-width: 100%; }
 .bk-tone__cols { display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); margin-top: calc(34 * var(--u)); }
 .bk-tone__cols h3 { margin-bottom: calc(6 * var(--u)); font-size: calc(24 * var(--u)); }
 .bk-tone__no { color: var(--muted); }
-.bk-tone__no .bk-rules li::before { background: none; box-shadow: inset 0 0 0 var(--line-w) var(--rule); }
 
 .bk-writing .bk-rows li { grid-template-columns: calc(64 * var(--u)) calc(300 * var(--u)) 1fr; padding-block: calc(13 * var(--u)); }
-.bk-quote { margin-top: calc(22 * var(--u)); padding-inline-start: calc(20 * var(--u)); border-inline-start: var(--line-w) solid var(--ink); }
-.bk-quote__text { margin-block: calc(6 * var(--u)) calc(6 * var(--u)); font: var(--fw-subhead) calc(23 * var(--u))/1.25 var(--font-display); letter-spacing: -0.01em; }
-.bk-quote footer { font-size: var(--fs-cap); color: var(--muted); }
+/* The book's quote (log_bk_quote): the O's first quarter in orange opens it, the words in Rubik Light, whose they are
+   under a thin line. Sizes are in --q, so the same quote works on a sheet and inside a slide. */
+.bk-q { position: relative; padding-inline-start: calc(var(--q-mark, 72) * var(--q) * .62); padding-top: calc(var(--q-mark, 72) * var(--q) * .3); }
+/* The mark is the O's top quarter at the quote's start corner, big enough to read as the opening of a quote. */
+.bk-q__mark { position: absolute; top: 0; inset-inline-start: 0; width: calc(var(--q-mark, 72) * var(--q)); height: calc(var(--q-mark, 72) * var(--q)); overflow: visible; fill: none; stroke: var(--works); stroke-width: calc(200 / var(--q-mark, 72)); stroke-linecap: round; }
+.bk-q .bk-kicker { margin-bottom: calc(8 * var(--q)); }
+.bk-q__text { font: 300 calc(var(--q-size, 30) * var(--q))/1.22 var(--font-headline); letter-spacing: -0.01em; color: var(--ink); text-wrap: pretty; }
+.bk-q footer { margin-top: calc(14 * var(--q)); padding-top: calc(10 * var(--q)); border-top: var(--hair) solid var(--rule); font-size: var(--fs-cap); color: var(--muted); }
+.bk-q footer b { color: var(--ink); font-family: var(--font-display); }
+.bk-quote--writing { --q-size: 31; margin-top: calc(26 * var(--u)); max-width: calc(1000 * var(--u)); }
 
-/* The roomy sheets speak up: big words, and numbers drawn in the thin line like the chapter openers'. */
-.bk-num--line, .bk-how__grid .bk-num, .bk-junction__words .bk-num { color: transparent; -webkit-text-stroke: var(--line-w) var(--slate); font-family: var(--font-headline); font-weight: var(--fw-headline); }
+/* The roomy sheets speak up with big words; their numbers stay the book's one figure style, only larger. */
 .bk-how__grid { flex: 1; align-content: space-evenly; margin-top: calc(18 * var(--u)); }
 .bk-how__grid .bk-num { font-size: calc(84 * var(--u)); line-height: .9; }
 .bk-how__grid h3 { margin-block: calc(10 * var(--u)) calc(4 * var(--u)); font-size: calc(26 * var(--u)); }
 .bk-how__grid li > p { font-size: calc(16 * var(--u)); }
-.bk-junction__road { margin-top: calc(120 * var(--u)); }
-.bk-junction__words li { column-gap: calc(22 * var(--u)); padding-top: calc(56 * var(--u)); }
-.bk-junction__words .bk-num { font-size: calc(116 * var(--u)); line-height: .8; }
-.bk-junction__words h3 { font-size: calc(52 * var(--u)); letter-spacing: var(--track-headline); }
-.bk-junction__words p { font-size: calc(20 * var(--u)); }
-.bk-vision__cols { flex: 1; grid-template-columns: 1fr 1fr 1.35fr; margin-top: calc(40 * var(--u)); }
-.bk-vision__cols > div { border-top: 0; border-inline-start: var(--hair) solid var(--rule); padding: 0 calc(28 * var(--u)) 0; }
-.bk-vision__cols > div:first-child { border: 0; padding-inline-start: 0; }
-.bk-statement { font-size: calc(42 * var(--u)); line-height: 1.08; letter-spacing: var(--track-headline); }
-.bk-statement--big { font-size: calc(104 * var(--u)); }
-.bk-vision__text { font-size: calc(18 * var(--u)); max-width: 26em; }
 .bk-values .bk-rows { flex: 1; align-content: space-evenly; margin-top: calc(16 * var(--u)); }
 .bk-values .bk-rows li { grid-template-columns: calc(96 * var(--u)) calc(420 * var(--u)) 1fr; padding-block: calc(16 * var(--u)); }
 .bk-values .bk-rows__n { font-size: calc(48 * var(--u)); }
@@ -342,7 +367,14 @@ img, svg { display: block; max-width: 100%; }
 .bk-logo__versions .logo { --logo-w: calc(170 * var(--u)); }
 .bk-logo__clear { display: grid; justify-items: center; gap: calc(8 * var(--u)); padding: calc(22 * var(--u)); outline: var(--hair) dashed var(--slate); }
 .bk-logo__clear .logo { --logo-w: calc(110 * var(--u)); }
-.bk-logo__clear small { font-size: calc(11 * var(--u)); color: var(--muted); }
+/* The clear space: the mark inside a dashed box set half the mark's height away, X measured on two sides. */
+.bk-logo__clear { position: relative; }
+.bk-logo__x { position: absolute; display: grid; place-items: center; font: var(--fw-light) calc(16 * var(--u))/1 var(--font-figure); font-style: normal; color: var(--works-deep); }
+.bk-logo__x::before { content: ''; position: absolute; background: var(--works-deep); }
+.bk-logo__x--top { top: 0; left: 50%; height: calc(22 * var(--u)); translate: -50% 0; padding-inline-start: calc(14 * var(--u)); }
+.bk-logo__x--top::before { inset-block: 0; inset-inline-start: 0; width: var(--hair); }
+.bk-logo__x--side { left: 0; top: 50%; width: calc(22 * var(--u)); translate: 0 -50%; padding-top: calc(16 * var(--u)); }
+.bk-logo__x--side::before { inset-inline: 0; top: 0; height: var(--hair); }
 .bk-logo .bk-rules { margin-top: calc(18 * var(--u)); }
 
 .bk-anatomy__stage { display: grid; grid-template-columns: calc(500 * var(--u)) 1fr calc(220 * var(--u)); align-items: center; column-gap: calc(40 * var(--u)); flex: 1; }
@@ -394,13 +426,13 @@ img, svg { display: block; max-width: 100%; }
 
 /* Colour as bands of the sheet, edge to edge. They open in the proportions of a typical page (--share) and even
    out as the sheet is scrolled (main.js); at rest, and in print, they are six equal swatches. */
-.bk-bands { display: flex; height: calc(318 * var(--u)); margin: calc(26 * var(--u)) calc(-1 * var(--m)) 0; }
+.bk-bands { display: flex; height: calc(280 * var(--u)); margin: calc(26 * var(--u)) calc(-1 * var(--m)) 0; }
 .bk-band { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; overflow: hidden; background: var(--sw); color: var(--on); }
 .bk-band figcaption { display: grid; gap: calc(2 * var(--u)); padding: calc(18 * var(--u)); min-width: calc(190 * var(--u)); line-height: 1.25; }
 .bk-band b { font: var(--fw-subhead) calc(26 * var(--u))/1.1 var(--font-display); letter-spacing: var(--track-heading); }
 .bk-band__hex { font: var(--fw-light) calc(22 * var(--u))/1.2 var(--font-figure); font-variant-numeric: tabular-nums; direction: ltr; justify-self: start; }
 .bk-band__role { font-size: var(--fs-cap); opacity: .82; }
-.bk-colors__foot { display: grid; grid-template-columns: 1fr calc(400 * var(--u)); gap: calc(64 * var(--u)); margin-top: calc(22 * var(--u)); align-items: start; }
+.bk-colors__foot { display: grid; grid-template-columns: 1fr calc(520 * var(--u)); gap: calc(64 * var(--u)); margin-top: calc(22 * var(--u)); align-items: start; }
 .bk-colors__foot h3 { margin-bottom: calc(10 * var(--u)); font-size: calc(17 * var(--u)); }
 .bk-ratio__bar, .bk-ratio__names, .bk-nightfam__chips { display: flex; }
 .bk-ratio__bar { height: calc(18 * var(--u)); box-shadow: 0 0 0 var(--hair) var(--rule); }
@@ -408,8 +440,12 @@ img, svg { display: block; max-width: 100%; }
 .bk-ratio__names { margin-top: calc(6 * var(--u)); font-size: var(--fs-cap); color: var(--muted); }
 .bk-ratio__names span { flex: var(--w); white-space: nowrap; }
 .bk-nightfam__text { margin-top: calc(6 * var(--u)); color: var(--muted); font-size: var(--fs-cap); }
-.bk-nightfam__chips { height: calc(18 * var(--u)); }
-.bk-nightfam__chips i { flex: 1; background: var(--c); }
+.bk-nightfam__chips { gap: calc(2 * var(--u)); }
+.bk-nightfam__chips li { flex: 1; display: grid; gap: calc(3 * var(--u)); min-width: 0; font-size: calc(12 * var(--u)); line-height: 1.15; }
+.bk-nightfam__chips i { display: block; height: calc(30 * var(--u)); margin-bottom: calc(5 * var(--u)); background: var(--c); transform-origin: 100% 50%; }
+.bk-nightfam__chips b { font: var(--fw-bold) calc(14 * var(--u))/1.1 var(--font-display); }
+.bk-nightfam__chips span { font: var(--fw-light) calc(13 * var(--u))/1 var(--font-figure); justify-self: start; color: var(--ink); }
+.bk-nightfam__chips small { font-size: calc(11.5 * var(--u)); color: var(--muted); }
 
 .bk-contrast__table { margin-top: calc(22 * var(--u)); }
 .bk-contrast__table td, .bk-contrast__table tbody th { padding-block: calc(7 * var(--u)); }
@@ -1002,7 +1038,14 @@ p.m-quote { font: var(--fw-headline) calc(60 * var(--q))/1.1 var(--font-headline
   .bk-circles__kinds .circ { --circ-n: 140; }
   .bk-rows li p { grid-column: 2; }
   .bk-junction__road { margin-top: 48px; }
-  .bk-junction__words li { padding-block: 28px 0; }
+  .bk-junction__road > .bk-line { display: none; }
+  .bk-junction__words { position: static; text-align: start; }
+  .bk-junction__words li { display: block; padding-block: 20px 0; border-top: 1px solid var(--rule); }
+  .bk-junction__words h3 { margin-top: 8px; }
+  .bk-vision__idea { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .bk-statement--big { white-space: normal; }
+  .bk-vision__cols > div + div { padding: 0; border: 0; }
+  .bk-q { --q-size: 22; --q-mark: 34; }
   .bk-junction__tick, .bk-junction__words li.is-key::before, .bk-anatomy__notes .ln { display: none; }
   .bk-anatomy__logo .logo { --logo-w: 100%; }
   .bk-anatomy__notes { gap: 24px; }
@@ -1090,8 +1133,6 @@ p.m-quote { font: var(--fw-headline) calc(60 * var(--q))/1.1 var(--font-headline
   .bk-minis .bk-mini { --q: calc((var(--col) - 24px) / 2 / var(--mw)); }
   .bk-social__frames { flex-direction: row; align-items: flex-end; flex-wrap: wrap; }
   .bk-social__frames .bk-mini { --q: calc((var(--col) - 36px) / 3 / 1080); }
-  .bk-junction__words li { grid-template-columns: 1fr; }
-  .bk-junction__words .bk-num { font-size: 56px; grid-row: auto; }
   .bk-junction__words h3 { font-size: 34px; }
 }
 

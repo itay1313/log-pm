@@ -118,6 +118,22 @@ for (const link of document.querySelectorAll('[data-toc]')) {
   if (at >= 0 && slot) slot.textContent = `עמוד ${two(at + 1)}`;
 }
 
+// Every folio knows how far into the book its page is: the line is orange that far, and the O's orange quarter is the
+// book's quarter the page stands in. State, not motion: print and reduced motion get it too.
+pages.forEach((page, i) => {
+  const folio = page.querySelector(':scope > .bk-folio');
+  if (!folio) return;
+  const p = (i + 1) / pages.length;
+  folio.style.setProperty('--p', p.toFixed(4));
+  const of = folio.querySelector('[data-folio-of]');
+  if (of) of.textContent = two(pages.length);
+  const quarter = Math.min(4, Math.ceil(p * 4));
+  folio.querySelectorAll('.bk-quarters .q').forEach((q, k) => {
+    q.classList.toggle('is-done', k + 1 < quarter);
+    q.classList.toggle('is-on', k + 1 === quarter);
+  });
+});
+
 /** Where an element starts in the document. */
 const top = (el) => el.getBoundingClientRect().top + scrollY;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -444,7 +460,7 @@ function motion() {
 
     const items = [
       '.bk-rules > li', '.bk-rows > li', '.bk-how__grid > li', '.bk-toc__list > li', '.bk-junction__words > li', '.bk-vision__cols > div',
-      '.bk-tone__cols > div > h3', '.bk-quote', '.bk-logo__versions > li', '.bk-wrong__grid > li', '.bk-anatomy__notes > div', '.bk-anatomy__language > *',
+      '.bk-tone__cols > div > h3', '.bk-q:not(.bk-mini .bk-q)', '.bk-vision__lead', '.bk-logo__versions > li', '.bk-wrong__grid > li', '.bk-anatomy__notes > div', '.bk-anatomy__language > *',
       '.bk-colors__foot > div', '.bk-icons__grid > li', '.bk-table tr', '.bk-scale tbody tr', '.bk-get__label', '.bk-get li', '.bk-again', '.bk-formats__row > li', '.bk-lines__kinds > li > :not(.ln)',
       '.bk-circles__kinds > li > :not(.circ)', '.bk-minis > li > :not(.bk-mini)', '.bk-photos__cols h3', '.bk-scrims__places > ul:first-child > li > :not(.bk-scrims__case)',
       '.bk-scrims__person > p', '.bk-social__frames .bk-cap', '.bk-highlights__row > li', '.bk-banner h3', '.bk-banner__text', '.bk-fb__cols h3', '.bk-fb__cols h3 + p',

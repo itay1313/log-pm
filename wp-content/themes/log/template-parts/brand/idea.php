@@ -28,7 +28,7 @@ $values = [
 
 $writing = [
 	[ 'פותחים בחיוב, לא בשלילה', 'כל כותרת נבדקת מול הערך "חושבים פתרונות".' ],
-	[ 'כותבים בנקודה', 'את.ה, מנהל.ת, ברוכ.ה הבא.ה: במודעה, בפוסט ובעמוד קריירה. ציטוט של עובד.ת נשאר מילה במילה.' ],
+	[ 'כותבים בנקודה', 'את.ה, מנהל.ת, ברוכ.ה הבא.ה: במודעה, בפוסט ובעמוד קריירה. ציטוט של עובד.ת נשאר מילה במילה, ונגמר בנקודה.' ],
 	[ 'בלי ניסוחים שמסמנים גיל', 'לא "צוות צעיר", לא "דינמי", לא "בוגרי/ות טריים".' ],
 	[ 'בדיקה אחת לפני פרסום', 'האם מתחרה של לוג הייתה יכולה לחתום על המשפט כמעט בלי לשנות מילה? אם כן, חוזרים לדייק אותו.' ],
 ];
@@ -44,13 +44,14 @@ $writing = [
 
 <?php log_bk_open( '02', 'אנחנו הצומת', 'bk-junction' ); ?>
 	<?php log_bk_head( '02', 'אנחנו הצומת', 'לוג מחברת בין תכנון, אנשים וביצוע. השפה מראה את זה בכל עמוד: קווים דקים שנפגשים, ונקודה כתומה איפה שקורה משהו.' ); ?>
+	<?php // The sheet is the book's model of an axis (12, "ציר זמן"): one line edge to edge, a station every third of it, the same tick on every station, the number over the line and the words under it. The dot stands on the axis, on the station the sentence is about. ?>
 	<div class="bk-junction__road">
 		<i class="bk-line" aria-hidden="true"></i>
 		<ol class="bk-junction__words">
 			<?php foreach ( $words as $i => [ $word, $line ] ) : ?>
 				<li<?php echo $i === 2 ? ' class="is-key"' : ''; ?>>
-					<i class="bk-junction__tick" aria-hidden="true"></i>
 					<span class="bk-num" aria-hidden="true"><?php printf( '%02d', $i + 1 ); ?></span>
+					<i class="bk-junction__tick" aria-hidden="true"></i>
 					<h3><?php echo esc_html( $word ); ?>.</h3>
 					<p><?php echo esc_html( $line ); ?></p>
 				</li>
@@ -62,10 +63,18 @@ $writing = [
 
 <?php log_bk_open( '02', 'החזון והמשימה', 'bk-vision' ); ?>
 	<?php log_bk_head( '02', 'החזון והמשימה' ); ?>
+	<?php // Two sentences to read, set to be read (Assistant, wide columns), and one line to remember, set as big as the sheet allows. ?>
 	<div class="bk-vision__cols">
 		<div><p class="bk-kicker bk-kicker--works">החזון שלנו</p><p class="bk-statement">להוביל את התכנון וההתחדשות העירונית בישראל, מהשכונה ועד המדינה כולה.</p></div>
 		<div><p class="bk-kicker bk-kicker--works">המשימה שלנו</p><p class="bk-statement">להפוך תוכניות על הנייר לשכונות שאנשים גרים בהן, חיים בהן.</p></div>
-		<div><p class="bk-kicker bk-kicker--works">הרעיון המוביל</p><p class="bk-statement bk-statement--big" data-fx-masked="<?php echo esc_url( log_bk_photo_url( 'aerial.jpg' ) ); ?>">בפרונט. עם גב.</p><p class="bk-vision__text">התוכנית שניהלתם היא התוכנית שתציגו, ומאחוריכם חברה שדורשת רף גבוה ונותנת גיבוי.</p></div>
+	</div>
+	<div class="bk-vision__lead">
+		<i class="bk-line" aria-hidden="true"></i>
+		<p class="bk-kicker bk-kicker--works">הרעיון המוביל</p>
+		<div class="bk-vision__idea">
+			<p class="bk-statement bk-statement--big" data-fx-masked="<?php echo esc_url( log_bk_photo_url( 'aerial.jpg' ) ); ?>">בפרונט. עם גב.</p>
+			<p class="bk-vision__text">התוכנית שניהלתם היא התוכנית שתציגו, ומאחוריכם חברה שדורשת רף גבוה ונותנת גיבוי.</p>
+		</div>
 	</div>
 <?php log_bk_close(); ?>
 
@@ -92,9 +101,6 @@ $writing = [
 <?php log_bk_open( '03', 'איך כותבים', 'bk-writing' ); ?>
 	<?php log_bk_head( '03', 'איך כותבים', 'ארבעה כללים לכל טקסט שיוצא בשם לוג.' ); ?>
 	<?php log_bk_rows( $writing ); ?>
-	<blockquote class="bk-quote">
-		<p class="bk-kicker bk-kicker--works">ככה זה נשמע</p>
-		<p class="bk-quote__text">"יש כאלה שבונים סוכה בשבוע. אצלנו? כדי להגיע לקורת הגג צריך קודם לכנס לא מעט אנשים לתכנן את זה..."</p>
-		<footer>מתוך פוסט של לוג בלינקדאין, 24.9.2026</footer>
-	</blockquote>
+	<?php // The book's quote style (log_bk_quote): Rubik Light, large, under the O's first quarter in orange as its mark. ?>
+	<?php echo log_bk_quote( 'יש כאלה שבונים סוכה בשבוע. אצלנו? כדי להגיע לקורת הגג צריך קודם לכנס לא מעט אנשים לתכנן את זה.', 'ככה זה נשמע', 'מתוך פוסט של לוג בלינקדאין, 24.9.2026', 'bk-quote--writing' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 <?php log_bk_close(); ?>

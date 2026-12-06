@@ -1,6 +1,6 @@
 <?php
 /**
- * Chapter 07, the thin line. Every specimen here is the site's own component (inc/lines.php, lines.css), not a
+ * Chapter 08, the thin line. Every specimen here is the site's own component (inc/lines.php, lines.css), not a
  * picture of one: change the line system and this chapter follows. Measures are read from the live tokens.
  */
 
@@ -30,8 +30,8 @@ $when = [
 	[ log_logo( [ 'variant' => 'color' ] ), 'לוגו', 'שער, סגירה, ובפוטר כסימן בלבד.', 'לא כאלמנט גרפי, לא כמסגרת, לא כרקע.' ],
 ];
 ?>
-<?php log_bk_open( '07', 'קו אחד, באותו עובי', 'bk-lines' ); ?>
-	<?php log_bk_head( '07', 'קו אחד, באותו עובי', 'כל הקווים בשפה דקים ובאותו עובי. הם נמשכים עד הקצה וחוצים זה את זה.' ); ?>
+<?php log_bk_open( '08', 'קו אחד, באותו עובי', 'bk-lines' ); ?>
+	<?php log_bk_head( '08', 'קו אחד, באותו עובי', 'כל הקווים בשפה דקים ובאותו עובי. הם נמשכים עד הקצה וחוצים זה את זה.' ); ?>
 	<ul class="bk-lines__kinds">
 		<?php foreach ( $lines as [ $kind, $args, $name, $text ] ) : ?>
 			<li>
@@ -49,12 +49,12 @@ $when = [
 		[ 'נקודה', '10 פיקסלים, עגולה ומלאה, בכתום או בלבן. בלי טבעת סביבה.' ],
 		[ 'החלפת צבע', 'פעם אחת בקו, ורק כשיש לה משמעות.' ],
 		[ 'צבעים', 'אספלט, אפור, כתום. לבן על צילום כהה.' ],
-	], 4, 'bk-rules--2' );
+	], 'bk-rules--2' );
 	?>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '07', 'עיגולים כמו בלוגו', 'bk-circles' ); ?>
-	<?php log_bk_head( '07', 'עיגולים כמו בלוגו', 'עיגול הוא קו דק שנסגר: מלא, מקווקו, או מפוצל לארבעה רבעים כמו ה־O של לוג.' ); ?>
+<?php log_bk_open( '08', 'עיגולים כמו בלוגו', 'bk-circles' ); ?>
+	<?php log_bk_head( '08', 'עיגולים כמו בלוגו', 'עיגול הוא קו דק שנסגר: מלא, מקווקו, או מפוצל לארבעה רבעים כמו ה־O של לוג.' ); ?>
 	<ul class="bk-circles__kinds">
 		<?php foreach ( $circles as [ $kind, $in, $name, $text ] ) : ?>
 			<li>
@@ -70,12 +70,12 @@ $when = [
 		'אין עיגול עבה, אין עיגול בגרדיאנט.',
 		'אין עיגול על עיגול. חוץ מתמונת אדם בתוך עיגול מפוצל.',
 		'עיגול אחד לכל דבר: אדם, מספר או נתון. לא כקישוט.',
-	], 2, 'bk-rules--2' );
+	], 'bk-rules--2' );
 	?>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '07', 'מתי מה', 'bk-when' ); ?>
-	<?php log_bk_head( '07', 'מתי מה', 'כל רכיב עושה עבודה אחת. אם אי אפשר להגיד מה הוא מסמן, לא שמים אותו.' ); ?>
+<?php log_bk_open( '08', 'מתי מה', 'bk-when' ); ?>
+	<?php log_bk_head( '08', 'מתי מה', 'כל רכיב עושה עבודה אחת. אם אי אפשר להגיד מה הוא מסמן, לא שמים אותו.' ); ?>
 	<table class="bk-table bk-when__table">
 		<thead><tr><th scope="col">רכיב</th><th scope="col">מתי</th><th scope="col">לא</th></tr></thead>
 		<tbody>
@@ -90,8 +90,8 @@ $when = [
 	</table>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '07', 'כפתור מזכוכית', 'bk-buttons' ); ?>
-	<?php log_bk_head( '07', 'כפתור מזכוכית', 'קפסולה שקופה שמטשטשת את מה שמאחוריה. אלה הכפתורים של האתר עצמו, באותו קוד.' ); ?>
+<?php log_bk_open( '08', 'כפתור מזכוכית', 'bk-buttons' ); ?>
+	<?php log_bk_head( '08', 'כפתור מזכוכית', 'קפסולה שקופה שמטשטשת את מה שמאחוריה. אלה הכפתורים של האתר עצמו, באותו קוד.' ); ?>
 	<?php // The site's own buttons (src/styles/buttons.css), on the two grounds they meet: a place at night, and paper. ?>
 	<div class="bk-buttons__stage" aria-hidden="true">
 		<div class="bk-buttons__ground bk-buttons__ground--night">
@@ -112,6 +112,6 @@ $when = [
 		[ 'צורה', 'קפסולה, גובה 52 לפחות, טקסט Assistant SemiBold.' ],
 		[ 'זכוכית', 'מטשטשת את הרקע, קו אור דק בקצה העליון ואור רך בתחתית.' ],
 		[ 'מגע', 'בריחוף הזכוכית מתבהרת והאור הולך אחרי העכבר. בלחיצה היא נלחצת פנימה.' ],
-	], 0, 'bk-rules--3' );
+	], 'bk-rules--3' );
 	?>
 <?php log_bk_close(); ?>

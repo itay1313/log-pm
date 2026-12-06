@@ -1,6 +1,6 @@
 <?php
 /**
- * Chapters 05 and 06: colour, then type and the grid. Nothing here holds a colour value: swatches and contrast
+ * Chapters 06 and 07: colour, then type, numbers, the grid and the footer. Nothing here holds a colour value: swatches and contrast
  * ratios are read from the theme's custom properties by src/brand/main.js. Change a token, and these sheets follow.
  */
 
@@ -36,8 +36,8 @@ $formats = [
 	[ 'story', 'סטורי · 1080 על 1920', 'שוליים 80. בלי טקסט בשליש התחתון.' ],
 ];
 ?>
-<?php log_bk_open( '05', 'כתום אחד', 'bk-colors bk-page--hold' ); ?>
-	<?php log_bk_head( '05', 'כתום אחד', 'אספלט, נייר ואפורים בונים את העמוד. הכתום מסמן דבר אחד: מה שחשוב עכשיו.' ); ?>
+<?php log_bk_open( '06', 'כתום אחד', 'bk-colors bk-page--hold' ); ?>
+	<?php log_bk_head( '06', 'כתום אחד', 'אספלט, נייר ואפורים בונים את העמוד. הכתום מסמן דבר אחד: מה שחשוב עכשיו.' ); ?>
 	<div class="bk-bands">
 		<?php
 		log_bk_band( 'night', 'night-ink', 22, 'אספלט', 'רקע כהה, כותרות, קווים' );
@@ -56,14 +56,19 @@ $formats = [
 		</div>
 		<div class="bk-nightfam">
 			<h3>אספלט בלילה</h3>
-			<p class="bk-nightfam__chips" aria-hidden="true"><i style="--c: var(--night-deep)"></i><i style="--c: var(--night)"></i><i style="--c: var(--night-2)"></i><i style="--c: var(--night-line)"></i><i style="--c: var(--night-muted)"></i></p>
+			<?php // Each shade with its name, its value (read from the live tokens) and its job. ?>
+			<ol class="bk-nightfam__chips">
+				<?php foreach ( [ [ 'night-deep', 'לילה', 'מאחורי הכול' ], [ 'night', 'אספלט', 'הרקע' ], [ 'night-2', 'משטח', 'כרטיס, פאנל' ], [ 'night-line', 'קו', 'קווים על כהה' ], [ 'night-muted', 'ערפל', 'טקסט משני' ] ] as [ $tok, $name, $job ] ) : ?>
+					<li style="--c: var(--<?php echo esc_attr( $tok ); ?>)"><i aria-hidden="true"></i><b><?php echo esc_html( $name ); ?></b><span data-token-value="--<?php echo esc_attr( $tok ); ?>"></span><small><?php echo esc_html( $job ); ?></small></li>
+				<?php endforeach; ?>
+			</ol>
 			<p class="bk-nightfam__text">האספלט של לוג הוא נייבי: כביש בלילה. סביבו משפחה אחת של גוונים, למפה, לחברת הבקרה ולפוטר.</p>
 		</div>
 	</div>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '05', 'חוקיות צבעים', 'bk-contrast' ); ?>
-	<?php log_bk_head( '05', 'חוקיות צבעים', 'יחסי הניגודיות מחושבים מהצבעים עצמם, בזמן אמת. מתחת ליחס 4.5 לא משתמשים לטקסט.' ); ?>
+<?php log_bk_open( '06', 'חוקיות צבעים', 'bk-contrast' ); ?>
+	<?php log_bk_head( '06', 'חוקיות צבעים', 'יחסי הניגודיות מחושבים מהצבעים עצמם, בזמן אמת. מתחת ליחס 4.5 לא משתמשים לטקסט.' ); ?>
 	<table class="bk-table bk-contrast__table">
 		<tbody>
 			<?php foreach ( $pairs as [ $fg, $bg, $name, $use ] ) : ?>
@@ -80,8 +85,8 @@ $formats = [
 	<p class="bk-note">החישוב לפי נוסחת הניגודיות של WCAG 2.1, מהצבעים שבעמוד הקודם.</p>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '06', 'שתי משפחות', 'bk-type' ); ?>
-	<?php log_bk_head( '06', 'שתי משפחות', 'Rubik Black לכותרת, Assistant לכל השאר. כל רמה קטנה בבירור מזו שמעליה.' ); ?>
+<?php log_bk_open( '07', 'שתי משפחות', 'bk-type' ); ?>
+	<?php log_bk_head( '07', 'שתי משפחות', 'Rubik Black לכותרת, Assistant לכל השאר. כל רמה קטנה בבירור מזו שמעליה.' ); ?>
 	<?php // One table for the whole scale, so every level and every format read along the same lines. ?>
 	<table class="bk-scale">
 		<thead><tr><th scope="col">רמה</th><th scope="col">דוגמה, בגודל שלה באתר</th><th scope="col">משקל</th><th scope="col">אתר</th><th scope="col">שקף</th><th scope="col">פוסט</th></tr></thead>
@@ -101,8 +106,8 @@ $formats = [
 	<p class="bk-note">הדגשה בכתום רק על מילה אחת, לא על פסקה. בלי מקף לפני מספר בעברית. מספרים בטבלאות ובצירים בספרות ברוחב קבוע.</p>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '06', 'כולם מתחילים באותה נקודה', 'bk-grid' ); ?>
-	<?php log_bk_head( '06', 'כולם מתחילים באותה נקודה', 'בשקף: כל כותרת, תווית ומשפט משנה מיושרים לאותו קו מימין. המרווחים ביניהם שווים.' ); ?>
+<?php log_bk_open( '07', 'כולם מתחילים באותה נקודה', 'bk-grid' ); ?>
+	<?php log_bk_head( '07', 'כולם מתחילים באותה נקודה', 'בשקף: כל כותרת, תווית ומשפט משנה מיושרים לאותו קו מימין. המרווחים ביניהם שווים.' ); ?>
 	<div class="bk-grid__cols">
 		<figure class="bk-grid__sheet" aria-label="שקף עם מידות הגריד">
 			<i class="bk-grid__margin bk-grid__margin--start" aria-hidden="true"></i><i class="bk-grid__margin bk-grid__margin--end" aria-hidden="true"></i>
@@ -125,8 +130,8 @@ $formats = [
 	</div>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '06', 'אותו גריד בכל פורמט', 'bk-formats' ); ?>
-	<?php log_bk_head( '06', 'אותו גריד בכל פורמט', 'שקף, ריבוע, פוסט וסטורי: שוליים קבועים, וכל טקסט מתחיל מהקו הימני.' ); ?>
+<?php log_bk_open( '07', 'אותו גריד בכל פורמט', 'bk-formats' ); ?>
+	<?php log_bk_head( '07', 'אותו גריד בכל פורמט', 'שקף, ריבוע, פוסט וסטורי: שוליים קבועים, וכל טקסט מתחיל מהקו הימני.' ); ?>
 	<ul class="bk-formats__row">
 		<?php foreach ( $formats as [ $format, $name, $text ] ) : ?>
 			<li>
@@ -139,12 +144,12 @@ $formats = [
 	log_bk_rules( [
 		[ 'נקודת התחלה', 'הפינה הימנית העליונה של השוליים. כותרת, תווית ומשפט משנה מיושרים אליה.' ],
 		[ 'לוגו', 'בפינה השמאלית התחתונה, בתוך השוליים.' ],
-	], 0, 'bk-rules--2' );
+	], 'bk-rules--2' );
 	?>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '06', 'השקף שממנו לומדים', 'bk-model' ); ?>
-	<?php log_bk_head( '06', 'השקף שממנו לומדים', '"מה הלאה" הוא המודל לשקף רשימה על צילום: קו אנכי אחד, שורות שוות ושלושה משקלים.' ); ?>
+<?php log_bk_open( '07', 'השקף שממנו לומדים', 'bk-model' ); ?>
+	<?php log_bk_head( '07', 'השקף שממנו לומדים', '"מה הלאה" הוא המודל לשקף רשימה על צילום: קו אנכי אחד, שורות שוות ושלושה משקלים.' ); ?>
 	<div class="bk-model__cols">
 		<?php echo log_bk_mini( 'list', 0.56, [ 'label' => 'שקף "מה הלאה"' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php
@@ -159,8 +164,8 @@ $formats = [
 	</div>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '06', 'תוכן, טבלה וציטוט', 'bk-templates' ); ?>
-	<?php log_bk_head( '06', 'תוכן, טבלה וציטוט', 'תבניות לשקף: אותו גריד, אותם קווים, אותו כתום אחד.' ); ?>
+<?php log_bk_open( '07', 'תוכן, טבלה וציטוט', 'bk-templates' ); ?>
+	<?php log_bk_head( '07', 'תוכן, טבלה וציטוט', 'תבניות לשקף: אותו גריד, אותם קווים, אותו כתום אחד.' ); ?>
 	<ul class="bk-minis bk-minis--3">
 		<li><?php echo log_bk_mini( 'toc', 0.2875, [ 'label' => 'שקף תוכן עניינים' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><h3>תוכן עניינים</h3><p>שורות שוות עם קו דק ביניהן. מספר דק באפור, שם הפרק מודגש, עמוד בקטן משמאל.</p></li>
 		<li><?php echo log_bk_mini( 'table', 0.2875, [ 'label' => 'שקף טבלה' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><h3>טבלה</h3><p>קו כהה מתחת לכותרות, קו דק בין השורות. כתום משמש להדגשת ערך.</p></li>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Chapter 04, the logo: as it is, what the language takes from it, and what is never done to it.
+ * Chapter 05, the logo: as it is, what the language takes from it, and what is never done to it.
  * Every logo here is log_logo(), the same file the site's header draws.
  */
 
@@ -11,20 +11,21 @@ $wrong = [
 	[ 'rotate', 'לא מסובבים', 'הלוגו תמיד ישר, גם כשהקווים סביבו באלכסון.' ],
 ];
 ?>
-<?php log_bk_open( '04', 'הלוגו כמו שהוא', 'bk-logo' ); ?>
-	<?php log_bk_head( '04', 'הלוגו כמו שהוא', 'שלוש גרסאות לשימוש.' ); ?>
+<?php log_bk_open( '05', 'הלוגו כמו שהוא', 'bk-logo' ); ?>
+	<?php log_bk_head( '05', 'הלוגו כמו שהוא', 'שלוש גרסאות לשימוש.' ); ?>
 	<ul class="bk-logo__versions">
 		<li>
 			<div class="bk-frame bk-frame--light"><?php echo log_logo( [ 'variant' => 'color', 'tagline' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-			<h3>צבע על בהיר</h3><p>הגרסה הראשית. רקע נייר או לבן.</p>
+			<h3>צבע על בהיר</h3><p>הגרסה הראשית, עם שורת השם "לוג - ניהול פרוייקטים בע"מ" מתחת לסימן. רקע נייר או לבן.</p>
 		</li>
 		<li>
 			<div class="bk-frame bk-frame--night"><?php echo log_logo( [ 'variant' => 'night', 'tagline' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-			<h3>לבן וכתום על כהה</h3><p>על רקע אספלט או על צילום אוויר כהה.</p>
+			<h3>לבן וכתום על כהה</h3><p>אותה גרסה, עם שורת השם, על רקע אספלט או על צילום אוויר כהה.</p>
 		</li>
 		<li>
-			<div class="bk-frame bk-frame--light bk-frame--mark"><span class="bk-logo__clear"><?php echo log_logo( [ 'variant' => 'color' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><small>מרווח סביב: חצי מגובה הסימן</small></span></div>
-			<h3>סימן בלבד</h3><p>בפוטר של שקף ופוסט, קטן, בפינה השמאלית התחתונה.</p>
+			<?php // The clear space, measured: the dashed box is the space nothing enters, X on each side is half the mark's height. ?>
+			<div class="bk-frame bk-frame--light bk-frame--mark"><span class="bk-logo__clear"><?php echo log_logo( [ 'variant' => 'color' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><i class="bk-logo__x bk-logo__x--top" aria-hidden="true">X</i><i class="bk-logo__x bk-logo__x--side" aria-hidden="true">X</i></span></div>
+			<h3>סימן בלבד, והמרווח סביבו</h3><p>בלי שורת השם: בפוטר של שקף ופוסט, בפינה השמאלית התחתונה. X, המרווח סביב, הוא חצי מגובה הסימן.</p>
 		</li>
 	</ul>
 	<?php
@@ -33,12 +34,12 @@ $wrong = [
 		'שורת השם רק מרוחב 90 פיקסלים ומעלה. מתחת לזה, סימן בלבד.',
 		'על צילום מקום: רק מעל שכבה שקופה שמאפירה.',
 		'לא מגדילים מעבר לרזולוציה של הקובץ. משתמשים בקבצים מתיקיית המותג.',
-	], -1, 'bk-rules--2' );
+	], 'bk-rules--2' );
 	?>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '04', 'מהלוגו לשפה', 'bk-anatomy bk-page--hold' ); ?>
-	<?php log_bk_head( '04', 'מהלוגו לשפה', 'מהלוגו לוקחים את החיתוך ואת החלפת הצבע. לא את העובי: בשפה הקווים דקים.' ); ?>
+<?php log_bk_open( '05', 'מהלוגו לשפה', 'bk-anatomy bk-page--hold' ); ?>
+	<?php log_bk_head( '05', 'מהלוגו לשפה', 'מהלוגו לוקחים את החיתוך ואת החלפת הצבע. לא את העובי: בשפה הקווים דקים.' ); ?>
 	<div class="bk-anatomy__stage">
 		<div class="bk-anatomy__logo"><?php echo log_logo( [ 'variant' => 'color' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 		<dl class="bk-anatomy__notes">
@@ -53,8 +54,8 @@ $wrong = [
 	</div>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '04', 'שימוש נכון בלוגו', 'bk-wrong' ); ?>
-	<?php log_bk_head( '04', 'שימוש נכון בלוגו', 'מה לא עושים. המרווח והגודל המינימלי בעמוד הלוגו.' ); ?>
+<?php log_bk_open( '05', 'שימוש נכון בלוגו', 'bk-wrong' ); ?>
+	<?php log_bk_head( '05', 'שימוש נכון בלוגו', 'מה לא עושים. המרווח והגודל המינימלי בעמוד הלוגו.' ); ?>
 	<ul class="bk-wrong__grid">
 		<?php foreach ( $wrong as [ $how, $name, $text ] ) : ?>
 			<li>
