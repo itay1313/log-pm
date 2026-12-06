@@ -1,11 +1,11 @@
 <?php
 /**
- * Chapters 08 to 11: grounds, photography, icons and data. The photographs are LOG's own (uploads/log-brand/);
+ * Chapters 09 to 12: grounds, photography, icons and data. The photographs are LOG's own (uploads/log-brand/);
  * the chart and the timeline are drawn live from their numbers.
  */
 ?>
-<?php log_bk_open( '08', 'כהה למקום, בהיר לאדם', 'bk-grounds' ); ?>
-	<?php log_bk_head( '08', 'כהה למקום, בהיר לאדם', 'שקיפות לתמונות, רק למקומות.' ); ?>
+<?php log_bk_open( '09', 'כהה למקום, בהיר לאדם', 'bk-grounds' ); ?>
+	<?php log_bk_head( '09', 'כהה למקום, בהיר לאדם', 'שקיפות לתמונות, רק למקומות.' ); ?>
 	<ul class="bk-minis bk-minis--2">
 		<li>
 			<?php echo log_bk_mini( 'opener', 0.44, [ 'photo' => 'night-city.jpg', 'kicker' => 'פרק 04', 'title' => 'מספרים בקו ישר', 'sub' => 'נתונים שמראים את התמונה המלאה.', 'label' => 'שקף על רקע כהה' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
@@ -22,20 +22,20 @@
 	</ul>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '08', 'עיר בקווים', 'bk-city', 'night' ); ?>
+<?php log_bk_open( '09', 'עיר בקווים', 'bk-city', 'night' ); ?>
 	<?php echo log_city( [ 'seed' => 11, 'cols' => 17, 'rows' => 7, 'scale' => 0.7, 'cx' => 0.47, 'cy' => 0.79, 'fade' => [ 200, 360 ], 'plan' => [ [ 9, 2 ], [ 12, 2 ], [ 12, 5 ], [ 9, 5 ] ], 'ghosts' => true, 'dims' => false, 'area' => false ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_city() ?>
-	<?php log_bk_head( '08', 'עיר בקווים', 'כשאין צילום של המקום, מציירים אותו כמו במפה שבאתר: מה שקיים בצבע האספלט, ומה שמתוכנן שקוף, בכתום.' ); ?>
+	<?php log_bk_head( '09', 'עיר בקווים', 'כשאין צילום של המקום, מציירים אותו כמו במפה שבאתר: מה שקיים כהה ושקט, ורק מה שמתוכנן בכתום.' ); ?>
 	<?php
 	log_bk_rules( [
-		[ 'קיים', 'נפח בצבע האספלט, קו כתום דק על הפינות ועל קו הגג. רחוק מהמרכז הקו דוהה.' ],
-		[ 'מתוכנן', 'נפח שקוף בכתום, קו על כל קומה, על משטח כתום בהיר בתוך גבול מקווקו.' ],
+		[ 'קיים', 'נפח כהה ושקט, בלי כתום. רק קצה הגג תופס מעט אור. רחוק מהמרכז הוא נבלע בלילה.' ],
+		[ 'מתוכנן', 'זכוכית כתומה, קו על כל קומה, בתוך גבול מקווקו עדין עם נקודה אחת.' ],
 		[ 'איפה', 'רקע לשער, לפתיחת פרק ולמפה. לא מאחורי טקסט רץ.' ],
-	], -1, 'bk-rules--3' );
+	], 'bk-rules--3' );
 	?>
 <?php log_bk_close( false ); ?>
 
-<?php log_bk_open( '09', 'שני סוגי צילום', 'bk-photos' ); ?>
-	<?php log_bk_head( '09', 'שני סוגי צילום', 'מלמעלה, כדי לראות את התמונה המלאה. ובגובה העיניים, כדי לראות מי עושה את העבודה.' ); ?>
+<?php log_bk_open( '10', 'שני סוגי צילום', 'bk-photos' ); ?>
+	<?php log_bk_head( '10', 'שני סוגי צילום', 'מלמעלה, כדי לראות את התמונה המלאה. ובגובה העיניים, כדי לראות מי עושה את העבודה.' ); ?>
 	<div class="bk-photos__cols">
 		<div>
 			<?php echo log_bk_photo( 'aerial.jpg', 'צילום אוויר של כיכר וכבישים שנפגשים בה' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
@@ -56,8 +56,8 @@
 	</div>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '09', 'השפה שלנו על תמונות', 'bk-scrims' ); ?>
-	<?php log_bk_head( '09', 'השפה שלנו על תמונות', 'מקום: שכבה שקופה שמאפירה את הצילום. אדם: בלי שכבה, השם על קו מהקצה.' ); ?>
+<?php log_bk_open( '10', 'השפה שלנו על תמונות', 'bk-scrims' ); ?>
+	<?php log_bk_head( '10', 'השפה שלנו על תמונות', 'מקום: שכבה שקופה שמאפירה את הצילום. אדם: בלי שכבה, השם על קו מהקצה.' ); ?>
 	<div class="bk-scrims__cols">
 		<div class="bk-scrims__places">
 			<ul>
@@ -80,19 +80,19 @@
 	</div>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '10', 'שמונה עשר סימנים', 'bk-icons' ); ?>
-	<?php log_bk_head( '10', 'שמונה עשר סימנים', 'קו דק, נגיעה אחת של כתום, ומקווקו למה שעוד לא נבנה. לוחצים על אייקון והוא נשמר במחשב כקובץ SVG.' ); ?>
+<?php log_bk_open( '11', 'שמונה עשר סימנים', 'bk-icons' ); ?>
+	<?php log_bk_head( '11', 'שמונה עשר סימנים', 'קו דק, נגיעה אחת של כתום, ומקווקו למה שעוד לא נבנה. לוחצים על אייקון והוא נשמר במחשב כקובץ SVG.' ); ?>
 	<?php // The link gets its file from src/brand/main.js, which writes the icon out with the live colours. Without it the icons are just shown. ?>
 	<ul class="bk-icons__grid">
 		<?php foreach ( log_icons() as $name => [ $label ] ) : ?>
 			<li><a data-icon="<?php echo esc_attr( $name ); ?>" download="LOG-icon-<?php echo esc_attr( $name ); ?>.svg" aria-label="<?php echo esc_attr( 'הורדת האייקון "' . $label . '", קובץ SVG' ); ?>"><?php echo log_icon( $name ); // phpcs:ignore WordPress.Security.EscapeOutput -- fixed markup from log_icons() ?><span><?php echo esc_html( $label ); ?></span><i aria-hidden="true">SVG</i></a></li>
 		<?php endforeach; ?>
 	</ul>
-	<?php log_bk_rules( [ 'אייקון חדש נבנה באותו עובי קו ובאותה פינה מעוגלת.', 'כתום רק על חלק אחד באייקון.', 'פלטפורמות: אותו ריבוע, אותו קו.' ], 1, 'bk-rules--3' ); ?>
+	<?php log_bk_rules( [ 'אייקון חדש נבנה באותו עובי קו ובאותה פינה מעוגלת.', 'כתום רק על חלק אחד באייקון.', 'פלטפורמות: אותו ריבוע, אותו קו.' ], 'bk-rules--3' ); ?>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '11', 'גרף עמודות', 'bk-data' ); ?>
-	<?php log_bk_head( '11', 'גרף עמודות', 'הגרף מוכיח את מה שהכותרת אומרת. כתום על התקופה שעליה מדברים, אפור על כל השאר.' ); ?>
+<?php log_bk_open( '12', 'גרף עמודות', 'bk-data' ); ?>
+	<?php log_bk_head( '12', 'גרף עמודות', 'הגרף מוכיח את מה שהכותרת אומרת. כתום על התקופה שעליה מדברים, אפור על כל השאר.' ); ?>
 	<div class="bk-data__cols">
 		<?php echo log_bk_chart(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php
@@ -103,25 +103,25 @@
 			[ 'מקור', 'בשורה קטנה מתחת לגרף, תמיד. כולל מה לא נספר.' ],
 			[ 'הגדרות הפלטפורמה', 'צפיות, חשיפות ומעורבות כמו שכל פלטפורמה מגדירה אותן.' ],
 			[ 'גובה העמודה', 'מתאים בדיוק למספר שכתוב עליה.' ],
-		], 0 );
+		] );
 		?>
 	</div>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '11', 'ציר זמן עד הקצה', 'bk-time bk-page--hold' ); ?>
-	<?php log_bk_head( '11', 'ציר זמן עד הקצה', 'הקו עובר מקצה לקצה של העמוד. לכל חודש ציר אמצע אחד: העיגול, שם החודש והמועדים ממורכזים עליו.' ); ?>
+<?php log_bk_open( '12', 'ציר זמן עד הקצה', 'bk-time bk-page--hold' ); ?>
+	<?php log_bk_head( '12', 'ציר זמן עד הקצה', 'הקו עובר מקצה לקצה של העמוד. לכל חודש שנתה אחת על הקו, והכול ממורכז עליה.' ); ?>
 	<?php echo log_bk_timeline(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 	<?php
 	log_bk_rules( [
 		'הזמן זורם מימין לשמאל. החודש הראשון בימין.',
-		'המספר בעיגול: כמה מועדים היו בחודש. מתחת לחודש: המועד המרכזי, עם תאריך.',
-		'הקו אפור, ומחליף לכתום מהחודש האחרון והלאה.',
+		'מעל הקו: כמה מועדים היו בחודש, ושם החודש. מתחת לקו: המועד המרכזי, עם תאריך.',
+		'הקו אפור, ומחליף לכתום מהחודש שבו אנחנו. שם, ורק שם, הנקודה יושבת על הקו.',
 		'מקווקו כשהציר מציג תכנון. ציר של פעילות שבוצעה: רציף.',
-	], -1, 'bk-rules--2' );
+	], 'bk-rules--2' );
 	?>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '11', 'תכנית על המפה', 'bk-map', 'night' ); ?>
+<?php log_bk_open( '12', 'תכנית על המפה', 'bk-map', 'night' ); ?>
 	<figure class="bk-map__fig">
 		<?php
 		echo log_city( [ // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_city()
@@ -131,17 +131,17 @@
 			'label' => 'מפה מצוירת: עיר בקווים כתומים, ובמרכזה תכנית: בניינים שקופים בכתום על משטח כתום בהיר, בתוך גבול מקווקו, עם שתי מידות והשטח בדונם.',
 		] );
 		?>
-		<p class="bk-map__grid" aria-hidden="true"><b>192660 / 704620</b><span>קנ״מ 1:6,000</span></p>
-		<p class="bk-map__scale" style="--len: 120" aria-hidden="true"><i></i><span>200 מ'</span></p>
+		<p class="bk-map__grid glass glass--dark" aria-hidden="true"><b>192660 / 704620</b><span>רשת ישראל · קנ״מ 1:6,000</span></p>
+		<p class="bk-map__scale glass glass--dark" style="--len: 120" aria-hidden="true"><i></i><span>200 מ'</span></p>
 	</figure>
-	<?php log_bk_head( '11', 'תכנית על המפה', 'המפה היא הנתון הכי גדול שלנו, והיא מצוירת באותו קו.' ); ?>
+	<?php log_bk_head( '12', 'תכנית על המפה', 'המפה היא הנתון הכי גדול שלנו, והיא מצוירת באותו קו.' ); ?>
 	<?php
 	log_bk_rules( [
-		[ 'גבול תכנית', 'קו כתום מקווקו. מה שבתוכו עוד לא נבנה.' ],
-		[ 'השטח', 'כתום שקוף, והרחובות של התכנית נראים דרכו.' ],
-		[ 'מידות', 'קו בהיר ודק עם קצוות ישרים, והאורך במטרים לצדו.' ],
+		[ 'קיים ומתוכנן', 'מה שעומד: נפח כהה ושקט, בלי כתום. מה שהתכנית מציעה: זכוכית כתומה עם קו לכל קומה.' ],
+		[ 'גבול תכנית', 'קו כתום מקווקו ועדין, עם נקודה אחת בפינה. מה שבתוכו עוד לא נבנה.' ],
+		[ 'מידות', 'קו בהיר ודק עם קצוות ישרים. האורך והשטח על שבב זכוכית, כדי שייקראו על כל רקע.' ],
 		[ 'פרויקט', 'נקודה כתומה. כמה פרויקטים באותו מקום: עיגול כהה עם המספר.' ],
 		[ 'בשוליים', 'נקודת הציון ברשת ישראל וקנה המידה, כמו בגיליון מדידה.' ],
-	], 3 );
+	] );
 	?>
 <?php log_bk_close(); ?>

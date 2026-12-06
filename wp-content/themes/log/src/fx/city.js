@@ -133,7 +133,7 @@ export function cityRise(svg, { from = [0.5, 0.62], duration = 2.6, scrub = fals
  * where you are (the further the trigger has gone up the window, the taller the city), and how you are moving
  * (scrolling down stretches it, scrolling up ducks it, and it springs back when the wheel rests). The second runs
  * through the city as a wave from one point, so it reads as something passing through, not a zoom. A house that
- * is moving takes the full orange line (.is-lit, styles/city.css).
+ * is moving catches more light on its roof (.is-lit, styles/city.css); only the plan is ever orange.
  *
  * ready: asked every frame; the city holds still until it says yes (while cityRise is still raising it).
  */

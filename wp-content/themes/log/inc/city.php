@@ -192,7 +192,8 @@ function log_city( array $o = [] ): string {
 			}
 		}
 		$site = '<g class="cty__site"><path class="cty__plate" d="' . $ring . '"/><path class="cty__streets" d="' . $streets . '"/><g class="cty__rounds">' . $rounds . '</g></g>';
-		$over = '<path class="cty__bound" d="' . $ring . '"/>';
+		$first = $pt( ...$grid( ...$plan[0] ) );
+		$over  = '<path class="cty__bound" d="' . $ring . '"/><circle class="cty__bound-dot" cx="' . $n( $first[0] ) . '" cy="' . $n( $first[1] ) . '" r="4.5"/>';
 
 		// Measured from the drawing: the lengths of the two near sides, and the area inside the boundary.
 		if ( $o['dims'] ) {
@@ -205,14 +206,19 @@ function log_city( array $o = [] ): string {
 					$tick .= 'M' . $xy( $pt( ...$grid( $end[0] - $out[0] * 0.22, $end[1] - $out[1] * 0.22 ) ) ) . 'L' . $xy( $pt( ...$grid( $end[0] + $out[0] * 0.22, $end[1] + $out[1] * 0.22 ) ) );
 				}
 				$at    = $pt( ...$grid( ( $from[0] + $to[0] ) / 2 + $out[0] * 0.7, ( $from[1] + $to[1] ) / 2 + $out[1] * 0.7 ) );
+				$label = number_format_i18n( round( $len * $pitch / 10 ) * 10 );
+				$cw    = 30 + 9 * ( strlen( $label ) + 2 ); // the chip fits its words: figures and "מ'" at 15px
 				$over .= sprintf(
-					'<g class="cty__dim"><path class="cty__dim-line" pathLength="1" d="M%s L%s"/><path class="cty__dim-ticks" d="%s"/><text x="%s" y="%s">%s מ\'</text></g>',
+					'<g class="cty__dim"><path class="cty__dim-line" pathLength="1" d="M%1$s L%2$s"/><path class="cty__dim-ticks" d="%3$s"/><rect class="cty__chip" x="%4$s" y="%5$s" width="%6$s" height="26" rx="13"/><text x="%7$s" y="%8$s">%9$s מ\'</text></g>',
 					$xy( $p ),
 					$xy( $q ),
 					$tick,
+					$n( $at[0] - $cw / 2 ),
+					$n( $at[1] - 13 ),
+					$n( $cw ),
 					$n( $at[0] ),
-					$n( $at[1] ),
-					esc_html( number_format_i18n( round( $len * $pitch / 10 ) * 10 ) )
+					$n( $at[1] + 1 ),
+					esc_html( $label )
 				);
 			}
 		}
@@ -229,12 +235,15 @@ function log_city( array $o = [] ): string {
 			$at    = $pt( ...$grid( $gx / ( 3 * $sum ), $gy / ( 3 * $sum ) ) );
 			$dunam = (int) round( abs( $sum ) / 2 * $pitch * $pitch / 1000 );
 			$over .= sprintf(
-				'<g class="cty__area"><text x="%1$s" y="%2$s"><tspan class="cty__area-n" data-count="%3$d">%4$s</tspan> דונם</text><text class="cty__area-cap" x="%1$s" y="%5$s">שטח התכנית</text></g>',
+				'<g class="cty__area"><rect class="cty__chip" x="%6$s" y="%7$s" width="%8$s" height="78" rx="20"/><text x="%1$s" y="%2$s"><tspan class="cty__area-n" data-count="%3$d">%4$s</tspan> דונם</text><text class="cty__area-cap" x="%1$s" y="%5$s">שטח התכנית</text></g>',
 				$n( $at[0] ),
 				$n( $at[1] ),
 				$dunam,
 				esc_html( number_format_i18n( $dunam ) ),
-				$n( $at[1] + 22 )
+				$n( $at[1] + 22 ),
+				$n( $at[0] - ( 108 + 19 * strlen( (string) $dunam ) ) / 2 ),
+				$n( $at[1] - 40 ),
+				$n( 108 + 19 * strlen( (string) $dunam ) )
 			);
 		}
 	}
