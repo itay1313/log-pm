@@ -10,6 +10,7 @@
  * thin lines that run to the edge, and night (--night) for places or day (--paper) for people and reading.
  */
 @import '../styles/tokens.css';
+@import '../styles/glass.css';
 @import '../styles/buttons.css';
 @import '../styles/logo.css';
 @import '../styles/lines.css';
@@ -85,9 +86,10 @@ img, svg { display: block; max-width: 100%; }
 /* Everything measured in --q: declared for sheets and miniatures alike, so each computes it at its own scale. */
 .bk-page, .bk-mini {
   --m: calc(67 * var(--q));
-  --line-w: max(1px, calc(1.25 * var(--q))); /* thin: the language is drawn, not built */
+  --line-w: max(1px, var(--q)); /* thin: the language is drawn, not built (Kobi, 2.12.2026: thinner) */
   --hair: max(1px, var(--q));
-  --dot: calc(10 * var(--q));
+  --dot: calc(8 * var(--q));
+  --circ-w: 100;
   --dash: calc(8 * var(--q));
   --dash-gap: calc(6 * var(--q));
   --switch-blend: calc(40 * var(--q));
@@ -250,15 +252,27 @@ img, svg { display: block; max-width: 100%; }
 .bk-buttons .btn { --k-ground: var(--plate); --k-line: var(--legend); position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: calc(52 * var(--u)); padding: .8em 1.65em; font: var(--fw-medium) calc(19 * var(--u))/1.2 var(--font-display); }
 .bk-buttons .btn--primary { --k-ground: var(--works); --k-line: var(--sign-ink); }
 .bk-buttons .btn--ghost { --k-ground: var(--night-ink); --k-line: var(--ink); }
-.bk-buttons__stage { flex: 1; display: grid; grid-template-columns: 1fr 1fr; margin-top: calc(22 * var(--u)); min-height: 0; }
+.bk-buttons__stage { flex: 1; display: grid; grid-template-columns: 1.55fr .8fr 1fr; margin-top: calc(22 * var(--u)); min-height: 0; }
 .bk-buttons__ground { position: relative; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: calc(16 * var(--u)); padding: calc(28 * var(--u)); overflow: hidden; }
-.bk-buttons__ground--night { color: var(--night-ink); }
-.bk-buttons__ground--night .btn:not(.btn--primary) { --k-ground: var(--night); --k-tint: 42%; --k-line: var(--night-ink); --k-edge: color-mix(in srgb, var(--night-ink) 30%, transparent); }
+.bk-buttons__ground--place, .bk-buttons__ground--person { color: var(--night-ink); }
+.bk-buttons__ground--place .btn:not(.btn--primary) { --k-ground: var(--night); --k-tint: 42%; --k-line: var(--night-ink); --k-edge: color-mix(in srgb, var(--night-ink) 30%, transparent); }
 .bk-buttons__ground--day { background: var(--paper); }
 .bk-buttons__ground > .bk-photo { position: absolute; inset: 0; z-index: 0; }
-.bk-buttons__ground > .btn { z-index: 1; }
 .bk-buttons__ground .bk-cap { position: absolute; z-index: 1; inset-inline: calc(28 * var(--u)); bottom: calc(18 * var(--u)); text-align: center; }
-.bk-buttons__ground--night .bk-cap { color: var(--night-muted); }
+.bk-buttons__ground--place .bk-cap, .bk-buttons__ground--person .bk-cap { color: var(--night-ink); text-shadow: 0 1px 6px color-mix(in srgb, var(--night-deep) 70%, transparent); }
+.bk-buttons__ground > :not(.bk-photo) { z-index: 1; }
+.bk-buttons__pair { display: flex; gap: calc(14 * var(--u)); }
+/* A label on the map: a glass chip on a thin stem down to the place's dot (the dot on a map is a pin, 08 "מתי מה"). */
+.bk-glass-pin { position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; translate: -50% -100%; }
+.bk-glass-pin i { width: var(--hair); height: calc(34 * var(--u)); background: var(--night-ink); }
+.bk-glass-pin i::after { content: ''; position: absolute; bottom: calc(-4 * var(--u)); left: 50%; width: calc(9 * var(--u)); height: calc(9 * var(--u)); margin-left: calc(-4.5 * var(--u)); border-radius: 50%; background: var(--works); box-shadow: 0 0 0 calc(3 * var(--u)) color-mix(in srgb, var(--works) 30%, transparent); }
+.bk-glass-chip { display: inline-flex; align-items: baseline; gap: .3em; padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: 99px; font: var(--fw-medium) calc(14 * var(--u))/1 var(--font-display); white-space: nowrap; }
+.bk-glass-chip b { font: var(--fw-light) calc(22 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); }
+.bk-glass-card { position: absolute; inset-inline-end: calc(26 * var(--u)); top: calc(26 * var(--u)); display: grid; gap: calc(4 * var(--u)); padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); border-radius: calc(18 * var(--u)); font-size: calc(12 * var(--u)); }
+.bk-glass-card small { font: var(--fw-medium) calc(12 * var(--u))/1 var(--font-display); opacity: .8; }
+.bk-glass-card b { font: var(--fw-light) calc(52 * var(--u))/.9 var(--font-figure); letter-spacing: var(--track-figure); }
+.bk-glass-tag { position: absolute; inset-inline: calc(18 * var(--u)); bottom: calc(52 * var(--u)); display: grid; gap: calc(3 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); border-radius: calc(16 * var(--u)); font-size: calc(12 * var(--u)); }
+.bk-glass-tag b { font: var(--fw-bold) calc(16 * var(--u))/1.1 var(--font-display); }
 .bk-buttons .bk-rules { margin-top: calc(18 * var(--u)); }
 
 /* ------------------------------------------------------------------ cover, contents */
@@ -703,6 +717,28 @@ img, svg { display: block; max-width: 100%; }
 .mt-facebook .m-mark { left: auto; inset-inline-start: calc(40 * var(--q)); bottom: calc(30 * var(--q)); }
 .mt-facebook .m-mark .logo { --logo-w: calc(64 * var(--q)); }
 
+/* 05, "ה־O ככלי": the O's four quarters as an instrument. */
+.bk-otool__row { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: calc(40 * var(--u)); margin-top: calc(30 * var(--u)); }
+.bk-otool__spec { position: relative; display: flex; align-items: end; height: calc(190 * var(--u)); margin-bottom: calc(16 * var(--u)); border-bottom: var(--hair) solid var(--rule); }
+.bk-otool__spec--steps { justify-content: space-between; padding-bottom: calc(18 * var(--u)); }
+.bk-otool__spec--steps span { display: grid; justify-items: center; gap: calc(10 * var(--u)); font: var(--fw-medium) calc(12 * var(--u))/1 var(--font-display); color: var(--muted); }
+.bk-otool__spec--steps .bk-quarters { width: calc(44 * var(--u)); height: calc(44 * var(--u)); --quarters-n: 30; }
+.bk-otool__spec--chapter { align-items: center; justify-content: center; flex-direction: column; gap: calc(4 * var(--u)); }
+.bk-otool__spec--chapter .is-big { position: absolute; left: 50%; top: calc(4 * var(--u)); width: calc(170 * var(--u)); height: calc(170 * var(--u)); translate: -50% 0; --quarters-n: 110; }
+.bk-otool__spec--chapter b { font: var(--fw-light) calc(56 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); color: var(--ink); }
+.bk-otool__spec--chapter span { font: var(--fw-bold) calc(14 * var(--u))/1 var(--font-display); }
+.bk-otool__spec--crop { border-bottom: 0; }
+.bk-otool__photo { position: absolute; inset: 0 0 0 calc(30 * var(--u)); border-start-start-radius: calc(150 * var(--u)); }
+.bk-otool__photo:dir(rtl) { border-radius: 0 calc(150 * var(--u)) 0 0; }
+.bk-otool__photo img { object-position: 50% 25%; }
+.bk-otool__spec--here { align-items: center; gap: calc(10 * var(--u)); padding-top: calc(110 * var(--u)); }
+.bk-otool__spec--here .bk-quarters { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+.bk-otool__spec--here b { font: var(--fw-light) calc(26 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); }
+.bk-otool__spec--here small { font: var(--fw-regular) calc(14 * var(--u))/1 var(--font-figure); color: var(--muted); }
+.bk-otool__bar { position: absolute; inset-inline: 0; top: calc(110 * var(--u) - 22 * var(--u)); height: var(--line-w); background: var(--rule); }
+.bk-otool__bar i { position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--p) * 100%); background: var(--works); }
+.bk-otool .bk-rules { margin-top: calc(26 * var(--u)); }
+
 /* 07, "מספרים": one style for every number, four sizes of it. */
 .bk-numbers__row { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: calc(40 * var(--u)); margin-top: calc(30 * var(--u)); }
 .bk-numbers__spec { display: grid; align-content: end; height: calc(150 * var(--u)); margin-bottom: calc(16 * var(--u)); border-bottom: var(--hair) solid var(--rule); font-variant-numeric: tabular-nums; }
@@ -742,7 +778,19 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 /* ------------------------------------------------------------------ 07 the thin line */
 
 .bk-lines__kinds { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: calc(40 * var(--u)); margin-top: calc(18 * var(--u)); }
-.bk-lines__kinds .ln { --cross: calc(72 * var(--u)); margin-block: calc(40 * var(--u)) calc(40 * var(--u)); }
+.bk-spec { position: relative; display: block; height: calc(96 * var(--u)); }
+.bk-spec > .ln { position: absolute; inset-inline: 0; top: 50%; }
+.bk-lines__kinds .ln--cross { --cross: calc(72 * var(--u)); }
+.bk-spec small { position: absolute; top: calc(50% + 12 * var(--u)); font: var(--fw-medium) calc(11 * var(--u))/1 var(--font-display); color: var(--muted); }
+.bk-spec small:first-of-type { inset-inline-start: 0; }
+.bk-spec small:last-of-type { inset-inline-end: 0; }
+.bk-spec--axis i { position: absolute; top: calc(50% - 7 * var(--u)); inset-inline-start: calc(var(--at) * 100%); width: var(--hair); height: calc(14 * var(--u)); margin-inline-start: calc(var(--hair) / -2); background: var(--ink); }
+.bk-spec--plan > .ln--solid { inset-inline-end: 52%; }
+.bk-spec--plan > .ln--dashed { inset-inline-start: 48%; --ln-c: var(--slate); }
+.bk-spec--plan small:last-of-type { inset-inline-start: 48%; inset-inline-end: auto; }
+.bk-spec--dot .ln { --ln-c: transparent; background: linear-gradient(to left, var(--rule) 30%, var(--works)); }
+.bk-spec--dot .ln:dir(ltr) { background: linear-gradient(to right, var(--rule) 30%, var(--works)); }
+.bk-spec--cross .ln { background: linear-gradient(to left, var(--works) 50%, var(--rule) calc(50% + var(--switch-blend))); }
 .bk-lines__kinds h3, .bk-circles__kinds h3 { margin-bottom: calc(4 * var(--u)); }
 .bk-lines .bk-rules { margin-top: calc(18 * var(--u)); }
 .bk-lines .bk-rules li, .bk-circles .bk-rules li { padding-block: calc(8 * var(--u)); }
@@ -750,18 +798,30 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 
 .bk-circles__kinds { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: calc(40 * var(--u)); margin-top: calc(26 * var(--u)); text-align: center; }
 .bk-circles__kinds .circ { --circ-n: 178; margin-bottom: calc(18 * var(--u)); }
+.bk-circles__kinds .circ--full, .bk-when .circ--full { --ln-c: var(--ink); }
+.bk-circles__kinds .circ__in:has(> img), .bk-when .circ__in:has(> img) { width: 88%; }
+.bk-circles__kinds .circ__in, .bk-timeline .circ__in { display: grid; justify-items: center; }
+.bk-circles__kinds .circ__in small { margin-top: calc(-6 * var(--u)); font: var(--fw-medium) calc(13 * var(--u))/1 var(--font-display); letter-spacing: 0; color: var(--muted); }
 .bk-circles__kinds p { max-width: calc(250 * var(--u)); margin-inline: auto; }
 .bk-circles .bk-rules { margin-top: calc(16 * var(--u)); }
 
 .bk-when__table { margin-top: calc(18 * var(--u)); }
 .bk-when__table tbody th { width: 26%; }
 .bk-when__table td:first-of-type { width: 44%; color: var(--ink); }
-.bk-when__table td, .bk-when__table tbody th { padding-block: calc(9 * var(--u)); }
+.bk-when__table td, .bk-when__table tbody th { padding-block: calc(7 * var(--u)); }
+.bk-when__sample > .bk-quarters { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+.bk-when__axis, .bk-when__pin { position: relative; display: block; width: 100%; height: 100%; }
+.bk-when__axis i { position: absolute; inset-inline: 0; top: 50%; height: var(--line-w); background: var(--ink); }
+.bk-when__axis i::before, .bk-when__axis i::after { content: ''; position: absolute; top: calc(-6 * var(--u)); width: var(--hair); height: calc(12 * var(--u)); background: var(--ink); inset-inline-start: 20%; }
+.bk-when__axis i::after { inset-inline-start: 80%; }
+.bk-when__axis b { position: absolute; top: 50%; inset-inline-start: 50%; width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2 + var(--line-w) / 2) calc(var(--dot) / -2); border-radius: 50%; background: var(--works); }
+.bk-when__pin b { position: absolute; left: 50%; top: 0; width: calc(26 * var(--u)); height: calc(9 * var(--u)); translate: -50% 0; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: inset 0 0 0 var(--hair) color-mix(in srgb, var(--ink) 20%, transparent); }
+.bk-when__pin i { position: absolute; left: 50%; top: calc(9 * var(--u)); bottom: calc(6 * var(--u)); width: var(--hair); background: var(--ink); }
+.bk-when__pin i::after { content: ''; position: absolute; bottom: calc(var(--dot) / -2); left: 50%; width: var(--dot); height: var(--dot); margin-left: calc(var(--dot) / -2); border-radius: 50%; background: var(--works); box-shadow: 0 0 0 calc(4 * var(--u)) color-mix(in srgb, var(--works) 25%, transparent); }
 .bk-when__table td { padding-inline-end: calc(24 * var(--u)); }
 .bk-when__sample { display: inline-flex; align-items: center; justify-content: center; width: calc(96 * var(--u)); height: calc(38 * var(--u)); margin-inline-end: calc(20 * var(--u)); vertical-align: middle; }
-.bk-when__sample .circ { --circ-n: 38; }
 .bk-when__sample .circ__in { font-size: calc(16 * var(--u)); }
-.bk-when__sample .logo { --logo-w: calc(56 * var(--u)); min-width: 0; }
+.bk-when__sample .circ { --circ-n: 36; }
 
 /* ------------------------------------------------------------------ 08 to 11 */
 

@@ -54,6 +54,38 @@ $wrong = [
 	</div>
 <?php log_bk_close(); ?>
 
+<?php log_bk_open( '05', 'ה־O ככלי', 'bk-otool' ); ?>
+	<?php log_bk_head( '05', 'ה־O ככלי', 'ארבעה רבעים הם ארבעה שלבים. ה־O של הלוגו הופך לכלי שאומר איפה אנחנו: במצגת, בפרויקט, בספר הזה.' ); ?>
+	<ol class="bk-otool__row">
+		<li>
+			<div class="bk-otool__spec bk-otool__spec--steps" aria-hidden="true">
+				<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
+					<span><?php echo log_bk_quarters( $i ); // phpcs:ignore WordPress.Security.EscapeOutput ?><small><?php echo esc_html( [ 'תכנון', 'אישור', 'הקמה', 'הושלם' ][ $i - 1 ] ); ?></small></span>
+				<?php endfor; ?>
+			</div>
+			<h3>שלב</h3><p>רבע לכל שלב. מה שעבר באפור כהה, השלב שבו אנחנו בכתום, מה שלפנינו בהיר. בטבלה, בכרטיס פרויקט, בציר.</p>
+		</li>
+		<li>
+			<div class="bk-otool__spec bk-otool__spec--chapter" aria-hidden="true"><?php echo log_bk_quarters( 2, 'is-big' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><b>02</b><span>מה למדנו</span></div>
+			<h3>פרק</h3><p>המספר בתוך ה־O, הרבע של הפרק בכתום. בשקף סדר יום ובפתיחת חלק.</p>
+		</li>
+		<li>
+			<div class="bk-otool__spec bk-otool__spec--crop" aria-hidden="true"><?php echo log_bk_photo( 'person-3.jpg', '', 'bk-otool__photo' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><i></i></div>
+			<h3>חיתוך</h3><p>פינה אחת של צילום נחתכת ברבע עיגול, הפינה שפונה אל הטקסט. אף פעם לא ארבע.</p>
+		</li>
+		<li>
+			<div class="bk-otool__spec bk-otool__spec--here" aria-hidden="true"><span class="bk-otool__bar"><i style="--p: .32"></i></span><?php echo log_bk_quarters( 2 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><b>08</b><small>/ 24</small></div>
+			<h3>איפה אנחנו</h3><p>בפוטר של כל שקף ובכל עמוד של הספר: הרבע של החלק, מספר השקף, וקו שמתמלא בכתום.</p>
+		</li>
+	</ol>
+	<?php
+	log_bk_rules( [
+		[ 'רבע אחד כתום', 'בכל O יש רבע כתום אחד לכל היותר. הוא תמיד אומר "כאן".' ],
+		[ 'לא הלוגו', 'משתמשים ברבעים, לא בלוגו עצמו. הלוגו נשאר בפינה שלו, שלם.' ],
+	], 'bk-rules--2' );
+	?>
+<?php log_bk_close(); ?>
+
 <?php log_bk_open( '05', 'שימוש נכון בלוגו', 'bk-wrong' ); ?>
 	<?php log_bk_head( '05', 'שימוש נכון בלוגו', 'מה לא עושים. המרווח והגודל המינימלי בעמוד הלוגו.' ); ?>
 	<ul class="bk-wrong__grid">

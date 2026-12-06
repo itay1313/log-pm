@@ -100,7 +100,7 @@
 .circ :is(circle, path):not(.circ__mask) {
   fill: none;
   stroke: var(--ln-c, var(--works));
-  stroke-width: calc(150 / var(--circ-n)); /* 1.5px in a 100-unit box: the thin line */
+  stroke-width: calc(var(--circ-w, 150) / var(--circ-n)); /* 1.5px in a 100-unit box: the thin line (the book: 1) */
 }
 .circ--dashed { --ln-c: var(--rule); color: var(--slate); }
 .circ--dashed circle:not(.circ__mask) { stroke-dasharray: calc(800 / var(--circ-n)) calc(600 / var(--circ-n)); } /* 8px, 6px */
