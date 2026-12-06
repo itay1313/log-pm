@@ -86,7 +86,7 @@ img, svg { display: block; max-width: 100%; }
 /* Everything measured in --q: declared for sheets and miniatures alike, so each computes it at its own scale. */
 .bk-page, .bk-mini {
   --m: calc(67 * var(--q));
-  --line-w: max(1px, var(--q)); /* thin: the language is drawn, not built (Kobi, 2.12.2026: thinner) */
+  --line-w: max(1px, var(--q)); /* thin: the language is drawn, not built (LOG, 2.12.2026: thinner) */
   --hair: max(1px, var(--q));
   --dot: calc(8 * var(--q));
   --circ-w: 100;
@@ -919,7 +919,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
    runs off three edges. In chapter 11 it is a map: a panel of the sheet at the end side, edge to edge, with the
    sheet's words beside it. */
 .bk-city > .cty, .bk-opener__city { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; --cty-wall: var(--night-deep); }
-/* Where the words stand over the drawing, a soft dark ground rises under them (Kobi, 2.12.2026): the city fades
+/* Where the words stand over the drawing, a soft dark ground rises under them (LOG, 2.12.2026): the city fades
    into the night at the top, so the head and the rules never fight the roofs. */
 .bk-city::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 0; height: 62%; background: linear-gradient(to bottom, var(--night) 40%, transparent); pointer-events: none; }
 .bk-city > :not(.cty) { position: relative; z-index: 1; }

@@ -774,7 +774,7 @@ function siteBuildings(material, line, face = 1) {
   const u = {
     uSiteMask: { value: null }, uSiteMin: { value: new THREE.Vector2() }, uSiteSize: { value: new THREE.Vector2(1, 1) },
     uSiteOn: { value: 0 }, uRise: { value: 0 }, uDim: { value: 0 }, uTint: { value: 0 },
-    // Inside the plan, what rises is orange: only what is planned is ever orange (Kobi, 2.12.2026). Around it the city
+    // Inside the plan, what rises is orange: only what is planned is ever orange (LOG, 2.12.2026). Around it the city
     // goes quiet: dark volumes whose lines fade from orange to the night's own line (uQuiet).
     uSiteColor: { value: new THREE.Color(color.works) }, uDimColor: { value: new THREE.Color(color.night2) },
     uQuiet: { value: new THREE.Color(color.nightLine) },
