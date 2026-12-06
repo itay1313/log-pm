@@ -35,7 +35,42 @@ $formats = [
 	[ 'post', 'פוסט · 1080 על 1350', 'שוליים 80 מכל צד.' ],
 	[ 'story', 'סטורי · 1080 על 1920', 'שוליים 80. בלי טקסט בשליש התחתון.' ],
 ];
+
+// The chapter's moment (LOG, 2.12.2026: one per chapter): the palette found in the street. Each colour is sampled where
+// it lies in the aerial, and its line runs from there to the edge and into its row. The orange is the one thing drawn
+// on the photograph: the ring round the roundabout, the O in the street. Positions are in the photograph's own units
+// (742 wide, 720 high, as it sits on the sheet). [ token, name, share of a page, what it is in the street, x, y ].
+$street = [
+	[ 'works', 'כתום', 5, 'הנקודה שעליה מדברים. אחת בעמוד.', 501, 330 ],
+	[ 'night', 'אספלט', 22, 'הכביש, בלילה. רקע כהה, כותרות וקווים.', 345, 410 ],
+	[ 'paper', 'נייר', 62, 'המדרכה. הרקע הבהיר.', 108, 490 ],
+	[ 'rule', 'אפורים', 11, 'הבטון ואבן השפה. עמודות, מספור, טקסט משני.', 225, 570 ],
+];
 ?>
+<?php log_bk_open( '06', 'צבע מהרחוב', 'bk-street', 'night' ); ?>
+	<figure class="bk-street__fig">
+		<?php echo log_bk_photo( 'aerial.jpg', 'צילום אוויר של כיכר וכבישים שנפגשים בה. על הכיכר עיגול כתום, ועל הכביש, המדרכה והבטון נקודות בצבעי השפה.', 'bk-street__photo' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<span class="bk-street__ring" style="--x: 444; --y: 305; --r: 62" aria-hidden="true"></span>
+		<?php foreach ( $street as [ $tok, , , , $x, $y ] ) : ?>
+			<i class="bk-street__dot" style="--x: <?php echo (int) $x; ?>; --y: <?php echo (int) $y; ?>; --c: var(--<?php echo esc_attr( $tok ); ?>)" aria-hidden="true"></i>
+		<?php endforeach; ?>
+	</figure>
+	<?php foreach ( $street as [ , , , , $x, $y ] ) : ?>
+		<i class="bk-street__lead" style="--x: <?php echo (int) $x; ?>; --y: <?php echo (int) $y; ?>" aria-hidden="true"></i>
+	<?php endforeach; ?>
+	<?php log_bk_head( '06', 'צבע מהרחוב', 'כל צבע בשפה נמצא בעיר. אספלט, נייר ובטון בונים את העמוד. הכתום מסמן את הנקודה שעליה מדברים.' ); ?>
+	<ol class="bk-street__rows">
+		<?php foreach ( $street as [ $tok, $name, $share, $where, , $y ] ) : ?>
+			<li style="--y: <?php echo (int) $y; ?>; --c: var(--<?php echo esc_attr( $tok ); ?>)">
+				<i class="bk-street__chip" aria-hidden="true"></i>
+				<b class="bk-street__share"><?php echo (int) $share; ?><small>%</small></b>
+				<h3><?php echo esc_html( $name ); ?></h3>
+				<p><?php echo esc_html( $where ); ?></p>
+			</li>
+		<?php endforeach; ?>
+	</ol>
+<?php log_bk_close(); ?>
+
 <?php log_bk_open( '06', 'כתום אחד', 'bk-colors bk-page--hold' ); ?>
 	<?php log_bk_head( '06', 'כתום אחד', 'אספלט, נייר ואפורים בונים את העמוד. הכתום מסמן דבר אחד: מה שחשוב עכשיו.' ); ?>
 	<div class="bk-bands">

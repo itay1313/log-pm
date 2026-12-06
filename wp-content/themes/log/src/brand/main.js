@@ -464,7 +464,7 @@ function motion() {
       '.bk-colors__foot > div', '.bk-icons__grid > li', '.bk-table tr', '.bk-tbl tbody tr', '.bk-numbers__row > *', '.bk-otool__row > li', '.bk-donts__grid > li', '.bk-sign__rows > *', '.bk-footers > li', '.bk-scale tbody tr', '.bk-get__label', '.bk-get li', '.bk-again', '.bk-formats__row > li', '.bk-lines__kinds > li > :not(.ln)',
       '.bk-circles__kinds > li > :not(.circ)', '.bk-minis > li > :not(.bk-mini)', '.bk-photos__cols h3', '.bk-scrims__places > ul:first-child > li > :not(.bk-scrims__case)',
       '.bk-scrims__person > p', '.bk-social__frames .bk-cap', '.bk-highlights__row > li', '.bk-banner h3', '.bk-banner__text', '.bk-fb__cols h3', '.bk-fb__cols h3 + p',
-      '.bk-sign', '.bk-note', '.bk-grid__sheet > p', '.bk-timeline li > :not(.bk-timeline__tick)',
+      '.bk-sign', '.bk-note', '.bk-grid__sheet > p', '.bk-timeline li > :not(.bk-timeline__tick)', '.bk-street__rows > li', '.bk-build__legend > li', '.bk-meet__note',
     ].join(',');
     const unroll = ':scope .bk-photo:not(.bk-photo--bleed), :scope .bk-mini, :scope .bk-frame, :scope .bk-scrims__case, :scope .bk-scrims__portrait, :scope .bk-grid__sheet, :scope .bk-format, :scope .bk-banner__avatar';
 
@@ -539,7 +539,7 @@ function motion() {
       arrive(page.querySelectorAll('.bk-junction__tick'), { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: 'power3.out' }, 0.14);
 
       // Pictures and specimens unroll from their top edge; a photograph settles from a little closer, then drifts in its frame.
-      const frames = [...page.querySelectorAll(unroll)].filter((f) => !f.parentElement.closest('.bk-mini, .bk-frame, .bk-scrims__case, .bk-scrims__portrait'));
+      const frames = [...page.querySelectorAll(unroll)].filter((f) => !f.parentElement.closest('.bk-mini, .bk-frame, .bk-scrims__case, .bk-scrims__portrait, .bk-street__fig, .bk-meet__place'));
       if (frames.length) {
         const inside = (f) => (f.matches('.bk-photo') ? f.querySelector(':scope > img') : null);
         frames.map(inside).filter(Boolean).forEach((img) => {
@@ -562,6 +562,15 @@ function motion() {
       // Colour arrives as paint: chips fill from the top, the ratio bar from the start side.
       arrive(page.querySelectorAll('.bk-bands'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power4.out', clearProps: 'clipPath' });
       arrive(page.querySelectorAll('.bk-ratio__bar i, .bk-nightfam__chips i'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'power3.out' }, 0.06);
+
+      // The chapters' moments. The street's samples land on their places, then their lines run out to their rows; the
+      // ring on the junction lands and its line runs to the person (down, once the sheet is a column); the icon's
+      // drawing comes up part by part and its marks land on it.
+      arrive(page.querySelectorAll('.bk-street__ring, .bk-street__dot, .bk-meet__ring'), { scale: 0 }, { scale: 1, duration: 0.8, ease: 'back.out(1.8)', clearProps: 'transform' }, 0.08);
+      arrive(page.querySelectorAll('.bk-street__lead'), { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'power3.inOut', clearProps: 'transform' }, 0.1);
+      arrive(page.querySelectorAll('.bk-meet__line'), wide ? { scaleX: 0 } : { scaleY: 0 }, { scaleX: 1, scaleY: 1, duration: 1.4, ease: 'power3.inOut', clearProps: 'transform' });
+      arrive(page.querySelectorAll('.bk-build__ico > *'), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.out', clearProps: 'opacity' }, 0.07);
+      arrive(page.querySelectorAll('.bk-build__key'), { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.6, ease: 'back.out(2.2)', clearProps: 'transform' }, 0.09);
 
       // A bar grows to exactly its number, and the number counts with it.
       const chart = page.querySelector(':scope > .bk-data__cols .bk-chart');
