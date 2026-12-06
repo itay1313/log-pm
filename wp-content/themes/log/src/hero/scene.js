@@ -832,6 +832,9 @@ function siteBuildings(material, line, face = 1) {
           float ff = max(fwidth(fy), 1e-5);
           float floors = 1.0 - clamp(abs(fract(fy - 0.5) - 0.5) / ff, 0.0, 1.0);
           floors *= 0.5 * (1.0 - smoothstep(0.07, 0.15, ff));
+          // Inside the plan the floors are a light line under bright edges (the book's orange glass); packed close
+          // at a distance they would otherwise fill the face and read as solid orange.
+          floors *= 1.0 - 0.6 * vSite * uTint;
           float lines = wall * max(max(corner, roofLine) * 0.95, floors);
           float grain = fract(sin(dot(floor(gl_FragCoord.xy / 4.0), vec2(12.9898, 78.233))) * 43758.5453);
           if (lines < 0.3 && grain >= uFace) discard;`)
