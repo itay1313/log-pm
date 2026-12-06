@@ -382,9 +382,9 @@ function buildChapter(el, scene, features, hero) {
     scene.site({
       on: live,
       draw: span(BUILD.draw, q),
-      fill: 0.3 * span(BUILD.fill, q),
+      fill: 0.16 * span(BUILD.fill, q), // orange glass, the streets showing through
       rise: h,
-      dim: 0.6 * span([0.1, 0.22], q),
+      dim: span([0.1, 0.22], q), // the city around goes quiet: no orange outside the plan
       tint: span([BUILD.rise[0], BUILD.rise[0] + 0.05], q),
     });
 

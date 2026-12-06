@@ -897,6 +897,10 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
    runs off three edges. In chapter 11 it is a map: a panel of the sheet at the end side, edge to edge, with the
    sheet's words beside it. */
 .bk-city > .cty, .bk-opener__city { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; --cty-wall: var(--night-deep); }
+/* Where the words stand over the drawing, a soft dark ground rises under them (Kobi, 2.12.2026): the city fades
+   into the night at the top, so the head and the rules never fight the roofs. */
+.bk-city::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 0; height: 62%; background: linear-gradient(to bottom, var(--night) 40%, transparent); pointer-events: none; }
+.bk-city > :not(.cty) { position: relative; z-index: 1; }
 /* Under a chapter's name the drawing steps back, the way a photograph does under its layer. */
 .bk-opener__city { opacity: .5; }
 .bk-city .bk-rules { position: relative; z-index: 1; margin-top: calc(20 * var(--u)); max-width: calc(1000 * var(--u)); }
@@ -906,14 +910,14 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-map { --map-w: 742; }
 .bk-map > :not(.bk-map__fig) { margin-inline-end: calc((var(--map-w) - 67 + 44) * var(--u)); }
 .bk-map__fig { position: absolute; inset-block: 0; left: 0; z-index: 0; width: calc(var(--map-w) * var(--u)); margin: 0; overflow: hidden; background: var(--night-2); container-type: inline-size; }
-.bk-map__fig .cty { width: 100%; height: 100%; --cty-halo: var(--night-2); }
-.bk-map__fig .cty__area text { --cty-halo: transparent; }
+.bk-map__fig .cty { width: 100%; height: 100%; --cty-wall: var(--night-deep); --cty-roof: var(--night); }
 /* The sheet's margin, as the map prints it: where we are on the Israeli grid, and at what scale. */
-.bk-map__grid, .bk-map__scale { position: absolute; z-index: 1; left: calc(28 * var(--u)); margin: 0; color: var(--night-ink); direction: ltr; text-align: left; }
-.bk-map__grid { top: calc(26 * var(--u)); display: grid; gap: calc(6 * var(--u)); }
-.bk-map__grid b { font: var(--fw-bold) calc(15 * var(--u))/1 var(--font-display); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
-.bk-map__grid span, .bk-map__scale span { font: var(--fw-medium) calc(12 * var(--u))/1 var(--font-display); color: var(--night-muted); direction: rtl; }
-.bk-map__scale { bottom: calc(28 * var(--u)); display: grid; gap: calc(7 * var(--u)); justify-items: start; }
+/* The sheet's margins, as on a survey sheet: the grid reference and the scale, on glass so they read over the city. */
+.bk-map__grid, .bk-map__scale { position: absolute; z-index: 1; left: calc(24 * var(--u)); margin: 0; padding: calc(12 * var(--u)) calc(16 * var(--u)); border-radius: calc(14 * var(--u)); color: var(--night-ink); direction: ltr; text-align: left; }
+.bk-map__grid { top: calc(24 * var(--u)); display: grid; gap: calc(8 * var(--u)); }
+.bk-map__grid b { font: var(--fw-light) calc(21 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; }
+.bk-map__grid span, .bk-map__scale span { font: var(--fw-medium) calc(14 * var(--u))/1 var(--font-display); color: var(--night-ink); direction: rtl; }
+.bk-map__scale { bottom: calc(24 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
 .bk-map__scale i { display: block; width: calc(var(--len) / 742 * 100cqw); height: calc(6 * var(--u)); border: var(--hair) solid var(--night-ink); border-top: 0; }
 .bk-map .bk-title { font-size: calc(60 * var(--u)); }
 .bk-map .bk-rules { margin-top: calc(18 * var(--u)); }
@@ -1294,9 +1298,8 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 }
 /* On a phone the map is half its drawn size, so what is written on it is set twice as large. */
 @media screen and (max-width: 639px) {
-  .bk-map__fig .cty__dim text { font-size: 23px; }
-  .bk-map__fig .cty__area text { font-size: 50px; }
-  .bk-map__fig .cty__area .cty__area-cap { font-size: 20px; translate: 0 10px; }
+  /* The map is drawn at half its size here: its chips grow back around their own middles, words and all. */
+  .bk-map__fig .cty__dim :is(rect, text), .bk-map__fig .cty__area { transform-box: fill-box; transform-origin: center; scale: 1.6; }
   .bk-map__fig .cty__pin { scale: 1.5; }
 }
 

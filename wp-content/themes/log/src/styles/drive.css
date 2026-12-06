@@ -85,7 +85,7 @@ html.drive-on .drive-country__inner::before {
 }
 
 /* The sheet margin while driving: grid reference and scale under the gantry, on the end side. */
-.drive-coord { position: absolute; z-index: 5; inset-inline-end: var(--gutter); top: calc(var(--header-edge) + 1.25rem); margin: 0; display: grid; justify-items: end; gap: .1rem; font: var(--type-micro); color: var(--legend-muted); opacity: 0; pointer-events: none; text-shadow: 0 1px 10px color-mix(in srgb, var(--night-deep) 90%, transparent); }
+.drive-coord { position: absolute; z-index: 5; inset-inline-end: var(--gutter); top: calc(var(--header-edge) + 1.25rem); margin: 0; display: grid; justify-items: end; gap: .2rem; padding: .6rem .9rem; border-radius: .9rem; font: var(--type-micro); color: var(--legend); opacity: 0; pointer-events: none; background: color-mix(in srgb, var(--night) 58%, transparent); -webkit-backdrop-filter: blur(6px) saturate(1.5); backdrop-filter: blur(6px) saturate(1.5); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--night-ink) 30%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--night-ink) 14%, transparent); }
 .drive-coord b { font: var(--fw-bold) var(--fs-base) var(--font-display); color: var(--legend); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
 @media (max-width: 760px) { .drive-coord { display: none; } }
 
@@ -187,8 +187,15 @@ html.drive-on .drive-build.is-live .section__lede { max-width: 40ch; margin: 0 0
 .build-overlay .dim { stroke: var(--legend); stroke-width: var(--line-w); fill: none; }
 .build-overlay .leader { stroke: var(--sign-ink); stroke-width: var(--line-w); }
 .build-overlay .leader-dot { fill: var(--works); } /* a dot, no ring */
-.build-label { position: absolute; top: 0; left: 0; font: var(--fw-bold) var(--fs-small) var(--font-display); color: var(--legend); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 1px 10px color-mix(in srgb, var(--night-deep) 95%, transparent); translate: -50% -50%; }
-.build-label--area { font: var(--fw-light) var(--fs-h4) var(--font-figure); letter-spacing: var(--track-heading); }
+/* The lengths and the area sit on glass chips (glass.css), so they read over roofs and lines alike. */
+.build-label {
+  position: absolute; top: 0; left: 0; padding: .4em .9em; border-radius: 99px;
+  font: var(--fw-bold) var(--fs-small) var(--font-display); color: var(--legend); font-variant-numeric: tabular-nums; white-space: nowrap; translate: -50% -50%;
+  background: color-mix(in srgb, var(--night) 58%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(1.5); backdrop-filter: blur(6px) saturate(1.5);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--night-ink) 30%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--night-ink) 14%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--night-deep) 80%, transparent);
+}
+.build-label--area { padding: .45em 1.1em .55em; border-radius: 1.1rem; font: var(--fw-light) var(--fs-h4) var(--font-figure); letter-spacing: var(--track-heading); }
 .build-label--area small { display: block; font: var(--type-label); color: var(--legend-muted); text-align: center; }
 
 /* The white sign: the plan's facts and its real stage. It never swaps with the night (sign ink stays). */

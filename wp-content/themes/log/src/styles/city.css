@@ -1,14 +1,15 @@
 /*
- * The city in lines (inc/city.php): the home map's look as a drawing. Navy volumes, the orange line on their
- * corners and roof, roads in a thin line that runs to the edge. One unit of the drawing is one sheet pixel, so a
+ * The city in lines (inc/city.php): the home map's look as a drawing. Dark quiet volumes, orange only for what
+ * a plan proposes, roads in a thin line that runs to the edge. One unit of the drawing is one sheet pixel, so a
  * line here weighs what it weighs everywhere else. src/fx/city.js raises the houses; these rules are the drawing
  * at rest, which is also what print and reduced motion get.
  */
 
 .cty {
-  --cty-line: var(--works);
   --cty-wall: var(--night);
-  --cty-roof: var(--map-building-face);
+  --cty-roof: color-mix(in srgb, var(--night-ink) 6%, var(--night));
+  --cty-edge: color-mix(in srgb, var(--night-ink) 9%, var(--night));
+  --cty-top: color-mix(in srgb, var(--night-ink) 26%, var(--night));
   display: block;
   width: calc(var(--cty-w) * var(--q, 1px));
   height: auto;
@@ -18,34 +19,42 @@
 .cty__roads { fill: none; stroke: var(--night-line); stroke-width: 1; }
 .cty__fade { stop-color: var(--night-line); }
 
-/* A house: its walls and its roof, the line on every edge. Further from the middle the line lets go. */
-.cty .w, .cty .r { stroke: var(--cty-line); stroke-width: 1; stroke-linejoin: round; }
-.cty .w { fill: var(--cty-wall); }
-.cty .r { fill: var(--cty-roof); }
-.cty .f { fill: none; stroke: var(--cty-line); stroke-width: .7; opacity: .5; }
-.cty .b--mid { --cty-line: color-mix(in srgb, var(--works) 60%, var(--night)); --cty-roof: color-mix(in srgb, var(--map-building-face) 70%, var(--night)); }
-.cty .b--far { --cty-line: color-mix(in srgb, var(--works) 32%, var(--night)); --cty-roof: color-mix(in srgb, var(--map-building-face) 40%, var(--night)); }
+/*
+ * A house that stands (Kobi, 2.12.2026): a dark, quiet volume. No orange on it at all; its walls one step off the
+ * night, its roof a step lighter, and only the roof's edge catches a little light. Further from the middle it fades
+ * into the night, so the plan in the middle is the only thing that is lit.
+ */
+.cty .w, .cty .r { stroke-width: 1; stroke-linejoin: round; }
+.cty .w { fill: var(--cty-wall); stroke: var(--cty-edge); }
+.cty .r { fill: var(--cty-roof); stroke: var(--cty-top); }
+.cty .f { fill: none; stroke: var(--cty-edge); stroke-width: .7; }
+.cty .b--mid { opacity: .72; }
+.cty .b--far { opacity: .4; }
 
-/* A house the scroll is moving (fx/city.js, cityPulse) takes the full line for as long as it moves. */
-.cty .b.is-lit { --cty-line: var(--works); }
+/* A house the scroll is moving (fx/city.js, cityPulse) catches more light on its roof for as long as it moves. */
+.cty .b.is-lit { --cty-top: color-mix(in srgb, var(--night-ink) 55%, var(--night)); }
 
-/* A building the plan proposes: a massing study, the way the site's project cards draw a plan not yet built.
-   See-through orange, its edges in the line, a floor line on every storey (src/hero/illustration.js, ghostPart). */
-.cty .b--ghost .w { fill: var(--works); fill-opacity: .14; stroke: var(--works); }
-.cty .b--ghost .r { fill: var(--works-light); fill-opacity: .26; stroke: var(--works-light); }
-.cty .b--ghost .f { stroke: var(--works); stroke-width: .6; opacity: .45; }
+/* A building the plan proposes: orange glass. See-through walls with their edges in the line, a floor line on every
+   storey, a brighter roof (src/hero/illustration.js, ghostPart). Only what is planned is orange. */
+.cty .b--ghost { opacity: 1; }
+.cty .b--ghost .w { fill: var(--works); fill-opacity: .2; stroke: var(--works); }
+.cty .b--ghost .r { fill: var(--works-light); fill-opacity: .34; stroke: var(--works-light); }
+.cty .b--ghost .f { stroke: var(--works); stroke-width: .6; opacity: .55; }
 
-/* A plan: the orange plate with its own streets showing through, under a dashed boundary (what isn't built yet). */
-.cty__plate { fill: var(--works); fill-opacity: .16; }
-.cty__streets, .cty__rounds { fill: none; stroke: var(--night-ink); stroke-opacity: .34; stroke-width: 1; }
-.cty__bound { fill: none; stroke: var(--works); stroke-width: 1.5; stroke-dasharray: 9 7; }
+/* A plan: a faint orange ground with its own streets showing through, inside a quiet dashed boundary (what isn't
+   built yet) that has one dot, at its first corner. */
+.cty__plate { fill: var(--works); fill-opacity: .08; }
+.cty__streets, .cty__rounds { fill: none; stroke: var(--night-ink); stroke-opacity: .22; stroke-width: 1; }
+.cty__bound { fill: none; stroke: var(--works); stroke-opacity: .85; stroke-width: 1; stroke-dasharray: 6 6; }
+.cty__bound-dot { fill: var(--works); }
 
-/* Its dimensions: a thin light line with square ends, the length in metres beside it. */
-.cty__dim-line, .cty__dim-ticks { fill: none; stroke: var(--night-ink); stroke-opacity: .82; stroke-width: 1; }
-.cty__dim text, .cty__area text { paint-order: stroke; stroke: var(--cty-halo, transparent); stroke-width: 5px; stroke-linejoin: round; }
-.cty__dim text { fill: var(--night-ink); font-size: 13px; font-weight: var(--fw-bold); text-anchor: middle; direction: rtl; font-variant-numeric: tabular-nums; }
+/* Its dimensions: a thin light line with square ends; the lengths and the area sit on glass chips, so they read
+   on anything (glass.css, drawn in SVG: a dark tint, a light rim). */
+.cty__dim-line, .cty__dim-ticks { fill: none; stroke: var(--night-ink); stroke-opacity: .7; stroke-width: 1; }
+.cty__chip { fill: var(--night); fill-opacity: .72; stroke: var(--night-ink); stroke-opacity: .28; stroke-width: 1; }
+.cty__dim text { fill: var(--night-ink); font-size: 15px; font-weight: var(--fw-bold); text-anchor: middle; dominant-baseline: central; direction: rtl; font-variant-numeric: tabular-nums; }
 .cty__area text { fill: var(--night-ink); font: var(--fw-light) 34px/1 var(--font-figure); letter-spacing: var(--track-figure); text-anchor: middle; direction: rtl; }
-.cty__area .cty__area-cap { font: var(--fw-medium) 12px/1 var(--font-display); letter-spacing: 0; fill-opacity: .8; }
+.cty__area .cty__area-cap { font: var(--fw-medium) 13px/1 var(--font-display); letter-spacing: 0; fill-opacity: .85; }
 
 /* A project is the dot. Several at one place: a dark disc with their number. */
 .cty__pin circle { fill: var(--works); stroke: var(--night); stroke-width: 2; }

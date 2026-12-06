@@ -312,8 +312,8 @@ export async function createScene(container, { reduced = false } = {}) {
       uniform vec3 uColor;
       varying float vDist;
       void main() {
-        if (vDist > uDraw * uTotal || fract(vDist / uDash) > 0.56) discard; // the lane line's 30 on, 24 off
-        gl_FragColor = vec4(uColor, 1.0);
+        if (vDist > uDraw * uTotal || fract(vDist / uDash) > 0.5) discard; // dashes as long as their gaps
+        gl_FragColor = vec4(uColor, 0.9);
       }`,
   });
   const siteFillMat = new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
@@ -508,8 +508,9 @@ export async function createScene(container, { reduced = false } = {}) {
     mat.planFillLarge.opacity = 0.14 * (1 - smooth(80000, 30000, r)); // regional plans: gone by city level
     if (site.ribbon) {
       const mpp = (2 * r * Math.tan((camera.fov * Math.PI) / 360)) / size.h;
-      ribbonMat.uniforms.uWidth.value = 6 * mpp;
-      ribbonMat.uniforms.uDash.value = 54 * mpp;
+      // A quiet dashed boundary: a thin line in short dashes, the way the book draws one (08, "תכנית על המפה").
+      ribbonMat.uniforms.uWidth.value = 2.5 * mpp;
+      ribbonMat.uniforms.uDash.value = 22 * mpp;
     }
     groups.regional.visible = r < REGIONAL_AT;
     groups.mid.visible = r < DETAIL_AT * 1.2 && r >= MID_AT;
@@ -773,7 +774,10 @@ function siteBuildings(material, line, face = 1) {
   const u = {
     uSiteMask: { value: null }, uSiteMin: { value: new THREE.Vector2() }, uSiteSize: { value: new THREE.Vector2(1, 1) },
     uSiteOn: { value: 0 }, uRise: { value: 0 }, uDim: { value: 0 }, uTint: { value: 0 },
-    uSiteColor: { value: new THREE.Color(color.nightInk) }, uDimColor: { value: new THREE.Color(color.night2) },
+    // Inside the plan, what rises is orange: only what is planned is ever orange (Kobi, 2.12.2026). Around it the city
+    // goes quiet: dark volumes whose lines fade from orange to the night's own line (uQuiet).
+    uSiteColor: { value: new THREE.Color(color.works) }, uDimColor: { value: new THREE.Color(color.night2) },
+    uQuiet: { value: new THREE.Color(color.nightLine) },
     uLine: { value: new THREE.Color(line) }, uFace: { value: face },
     uGrow: { value: 1e9 }, uGrowAt: { value: new THREE.Vector2() },
   };
@@ -816,7 +820,7 @@ function siteBuildings(material, line, face = 1) {
         vY = transformed.y;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `uniform float uDim, uTint, uSiteOn, uFace;
-        uniform vec3 uSiteColor, uDimColor, uLine;
+        uniform vec3 uSiteColor, uDimColor, uLine, uQuiet;
         varying float vSite, vY;
         varying vec2 vEdge;
         void main() {
@@ -832,11 +836,11 @@ function siteBuildings(material, line, face = 1) {
           float grain = fract(sin(dot(floor(gl_FragCoord.xy / 4.0), vec2(12.9898, 78.233))) * 43758.5453);
           if (lines < 0.3 && grain >= uFace) discard;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        diffuseColor.rgb = mix(diffuseColor.rgb, uSiteColor * 0.55, vSite * uTint);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uSiteColor * 0.42, vSite * uTint * 0.7);
         diffuseColor.rgb = mix(diffuseColor.rgb, uDimColor, (1.0 - vSite) * uDim * uSiteOn);`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
-        vec3 lineColor = mix(uLine, uSiteColor, vSite * uTint);
-        float lineOn = lines * (1.0 - (1.0 - vSite) * uDim * uSiteOn * 0.8);
+        vec3 lineColor = mix(mix(uLine, uSiteColor, vSite * uTint), uQuiet, (1.0 - vSite) * uDim * uSiteOn);
+        float lineOn = lines * (1.0 - (1.0 - vSite) * uDim * uSiteOn * 0.55);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, lineColor, lineOn);`);
   };
   return material;
