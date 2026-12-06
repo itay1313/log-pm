@@ -836,7 +836,9 @@ function siteBuildings(material, line, face = 1) {
           float grain = fract(sin(dot(floor(gl_FragCoord.xy / 4.0), vec2(12.9898, 78.233))) * 43758.5453);
           if (lines < 0.3 && grain >= uFace) discard;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        diffuseColor.rgb = mix(diffuseColor.rgb, uSiteColor * 0.42, vSite * uTint * 0.7);
+        // Orange glass, as in the book's drawn city: the night seen through an orange tint; the edges and the floor
+        // lines carry the orange, not the faces.
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(uDimColor, uSiteColor, 0.26), vSite * uTint);
         diffuseColor.rgb = mix(diffuseColor.rgb, uDimColor, (1.0 - vSite) * uDim * uSiteOn);`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
         vec3 lineColor = mix(mix(uLine, uSiteColor, vSite * uTint), uQuiet, (1.0 - vSite) * uDim * uSiteOn);
