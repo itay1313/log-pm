@@ -1182,6 +1182,109 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 @keyframes bk-menu-in { from { opacity: 0; translate: 0 14px; } }
 @media (prefers-reduced-motion: reduce) { .bk-menu[open] { animation: none; } .bk-jump { transition: none; } }
 
+/* ------------------------------------------------------------------ the chapters' moments (LOG, 2.12.2026: one per chapter) */
+
+/*
+ * 06, colour from the street. The aerial stands on the end side like the map (12); each colour is a dot where it lies
+ * in it, and the dot's line runs to the edge and on into the colour's row. The one orange on the photograph is the
+ * ring round the roundabout: the O in the street. Inside the photograph --k is its own unit (742 across), so the
+ * samples stay on their places when it reflows on a phone.
+ */
+.bk-street { --panel: 786; }
+.bk-street > .bk-head { margin-inline-end: calc((var(--panel) - 67) * var(--u)); }
+.bk-street .bk-title { font-size: calc(60 * var(--u)); }
+.bk-street__fig { position: absolute; inset-block: 0; left: 0; z-index: 0; width: calc(742 * var(--u)); margin: 0; overflow: hidden; background: var(--night-2); container-type: inline-size; --k: calc(100cqw / 742); }
+.bk-street__photo { position: absolute; inset: 0; }
+.bk-street__photo img { object-position: 37.3% 50%; }
+.bk-street__ring { position: absolute; left: calc((var(--x) - var(--r)) * var(--k)); top: calc((var(--y) - var(--r)) * var(--k)); width: calc(2 * var(--r) * var(--k)); aspect-ratio: 1; border: max(1.5px, 1.5 * var(--u)) solid var(--works); border-radius: 50%; }
+.bk-street__dot {
+  position: absolute; left: calc(var(--x) * var(--k)); top: calc(var(--y) * var(--k));
+  width: calc(14 * var(--u)); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--c);
+  box-shadow: 0 0 0 max(1px, var(--u)) var(--night-ink), 0 calc(2 * var(--u)) calc(8 * var(--u)) color-mix(in srgb, var(--night-deep) 60%, transparent);
+}
+.bk-street__lead {
+  position: absolute; z-index: 1; left: calc((var(--x) + 9) * var(--u)); top: calc(var(--y) * var(--u));
+  width: calc((var(--panel) - var(--x) - 9) * var(--u)); height: var(--line-w); background: var(--night-ink);
+  transform-origin: left; filter: drop-shadow(0 0 max(1px, var(--u)) var(--night-deep));
+}
+.bk-street__rows { position: absolute; inset: 0; z-index: 1; }
+.bk-street__rows li {
+  position: absolute; left: calc(var(--panel) * var(--u)); right: var(--m); top: calc((var(--y) - 32) * var(--u)); height: calc(64 * var(--u));
+  display: grid; grid-template-columns: 1fr auto calc(56 * var(--u)); grid-template-areas: "name share chip" "where share chip";
+  align-content: center; column-gap: calc(18 * var(--u));
+}
+.bk-street__chip { grid-area: chip; height: calc(30 * var(--u)); align-self: center; background: var(--c); box-shadow: inset 0 0 0 var(--hair) color-mix(in srgb, var(--night-ink) 30%, transparent); }
+.bk-street__share { grid-area: share; align-self: center; font: var(--fw-light) calc(40 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; }
+.bk-street__share small { font-size: .5em; color: var(--muted); }
+.bk-street__rows h3 { grid-area: name; align-self: end; font: var(--fw-bold) var(--fs-h3)/1.2 var(--font-display); }
+.bk-street__rows p { grid-area: where; align-self: start; font-size: calc(15 * var(--u)); line-height: 1.4; color: var(--muted); }
+
+/*
+ * 10, from above and at eye level. The aerial fills the sheet under its scrim; a ring marks the junction and one line
+ * runs from it to the edge of a person's photograph, whose corner towards the words is cut by a quarter of the O. The
+ * name sits on glass at the photograph's edge. --px, --py: the portrait's corner on the sheet.
+ */
+.bk-meet { --px: 933; --py: 284; }
+.bk-meet > .bk-head { margin-inline-end: calc(560 * var(--u)); }
+.bk-meet .bk-title { font-size: calc(60 * var(--u)); }
+.bk-meet__place { position: absolute; inset: 0; z-index: -1; margin: 0; container-type: inline-size; --k: calc(100cqw / 1280); }
+.bk-meet__aerial { position: absolute; inset: 0; }
+.bk-meet__aerial img { object-position: 70% 50%; }
+.bk-meet__ring { position: absolute; left: calc((var(--x) - var(--r)) * var(--k)); top: calc((var(--y) - var(--r)) * var(--k)); width: calc(2 * var(--r) * var(--k)); aspect-ratio: 1; border: var(--line-w) solid var(--night-ink); border-radius: 50%; }
+.bk-meet__line { position: absolute; left: calc((var(--x) + var(--r)) * var(--k)); top: calc(var(--y) * var(--k)); width: calc((var(--px) - var(--x) - var(--r)) * var(--k)); height: var(--line-w); background: var(--night-ink); transform-origin: left; }
+.bk-meet__line::after { content: ''; position: absolute; right: 0; top: 50%; width: var(--dot); aspect-ratio: 1; translate: 50% -50%; border-radius: 50%; background: var(--night-ink); }
+.bk-meet__tag { position: absolute; left: calc((var(--x) - var(--r)) * var(--k)); top: calc((var(--y) + var(--r) + 16) * var(--k)); padding: calc(8 * var(--u)) calc(14 * var(--u)); border-radius: calc(14 * var(--u)); font: var(--fw-medium) calc(14 * var(--u))/1 var(--font-display); white-space: nowrap; }
+.bk-meet__person { position: absolute; left: calc(var(--px) * var(--u)); right: var(--m); top: calc(var(--py) * var(--u)); height: calc(364 * var(--u)); margin: 0; isolation: isolate; overflow: hidden; border-start-start-radius: calc(140 * var(--u)); }
+.bk-meet__person img { object-position: 50% 22%; }
+.bk-meet__name { position: absolute; inset-inline-start: calc(16 * var(--u)); bottom: calc(16 * var(--u)); display: grid; gap: calc(3 * var(--u)); margin: 0; padding: calc(10 * var(--u)) calc(16 * var(--u)); border-radius: calc(14 * var(--u)); font-size: calc(14 * var(--u)); }
+.bk-meet__name b { font: var(--fw-bold) calc(18 * var(--u))/1.2 var(--font-display); }
+.bk-meet__note { position: absolute; left: var(--m); bottom: calc(76 * var(--u)); max-width: calc(460 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.45; color: var(--night-ink); }
+
+/*
+ * 11, an icon built like a plan: drawn ten times its size on its 48 grid, inside the dashed margin, measured with the
+ * map's dimension lines and keyed with numbered marks; the legend beside it. The drawing is in sheet units, centred
+ * in the space the legend leaves.
+ */
+.bk-build > .bk-head, .bk-build__legend { margin-inline-end: calc((736 - 67) * var(--u)); }
+.bk-build .bk-title { font-size: calc(60 * var(--u)); }
+.bk-build__fig { position: absolute; inset-block: 0; left: calc(56 * var(--u)); z-index: 0; width: calc(580 * var(--u)); margin: 0; }
+.bk-build__fig > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bk-build__grid path { fill: none; stroke: var(--night-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.bk-build__margin { fill: none; stroke: var(--night-muted); stroke-width: 1; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; }
+.bk-build__ico { overflow: visible; }
+.bk-build__ico * { fill: none; stroke: var(--night-ink); stroke-width: max(1.5px, 1.5 * var(--u)); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.bk-build__ico .o { stroke: var(--works); }
+.bk-build__ico .d { stroke-dasharray: 9 9; }
+.bk-build__key circle { fill: var(--night); stroke: var(--night-ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.bk-build__key text { fill: var(--night-ink); font: var(--fw-bold) 14px/1 var(--font-display); text-anchor: middle; dominant-baseline: central; }
+.bk-build__legend { margin-top: calc(26 * var(--u)); }
+.bk-build__legend li { display: grid; grid-template-columns: calc(26 * var(--u)) 1fr; column-gap: calc(14 * var(--u)); align-items: start; padding-block: calc(11 * var(--u)); border-bottom: var(--hair) solid var(--rule); }
+.bk-build__legend li:last-child { border-bottom: 0; }
+.bk-build__n { display: grid; place-items: center; width: calc(26 * var(--u)); aspect-ratio: 1; border: var(--hair) solid var(--night-ink); border-radius: 50%; font: var(--fw-bold) calc(13 * var(--u))/1 var(--font-display); }
+.bk-build__legend p { font-size: calc(15 * var(--u)); line-height: 1.45; color: var(--muted); }
+.bk-build__legend b { font-family: var(--font-display); color: var(--ink); }
+
+@media screen and (max-width: 1099px) {
+  .bk-street > .bk-head, .bk-meet > .bk-head, .bk-build > .bk-head, .bk-build__legend { margin-inline-end: 0; }
+  :is(.bk-street, .bk-meet, .bk-build) .bk-title { font-size: var(--fs-title); }
+  .bk-street__fig, .bk-build__fig { position: relative; inset: auto; order: 1; width: auto; margin: 28px calc(-1 * var(--m)) 0; }
+  .bk-street__fig { aspect-ratio: 742 / 720; }
+  .bk-build__fig { aspect-ratio: 580 / 720; }
+  .bk-street__lead { display: none; }
+  .bk-street__rows { position: static; order: 2; margin-top: 12px; }
+  .bk-street__rows li { position: static; height: auto; padding-block: 14px; border-bottom: var(--hair) solid var(--rule); }
+  .bk-street__rows li:last-child { border-bottom: 0; }
+  .bk-build__legend { order: 2; margin-top: 12px; }
+  :is(.bk-street, .bk-build, .bk-meet) .bk-folio { order: 3; }
+  /* The meeting stacks: the aerial with its ring as a band, the line dropping from it to the person. */
+  .bk-meet__place { position: relative; z-index: 0; order: 1; height: auto; aspect-ratio: 1280 / 720; margin: 28px calc(-1 * var(--m)) 0; overflow: hidden; }
+  .bk-meet__line { width: var(--line-w); height: calc(100% - (var(--y) + var(--r)) * var(--k)); left: calc(var(--x) * var(--k)); top: calc((var(--y) + var(--r)) * var(--k)); transform-origin: top; }
+  .bk-meet__line::after { right: 50%; top: auto; bottom: 0; translate: 50% 50%; }
+  .bk-meet__tag { left: calc((var(--x) + var(--r)) * var(--k) + 10px); top: calc(var(--y) * var(--k)); translate: 0 -50%; font-size: 13px; padding: 7px 12px; }
+  .bk-meet__person { position: relative; inset: auto; order: 2; height: 420px; margin: 0 calc(-1 * var(--m)) 0 0; border-start-start-radius: 140px; }
+  .bk-meet__note { position: static; order: 3; max-width: none; margin-top: 16px; font-size: 15px; }
+}
+
 /* ------------------------------------------------------------------ phones: the sheet lets go of its height and reflows */
 
 @media screen and (max-width: 1099px) {

@@ -34,6 +34,26 @@
 	?>
 <?php log_bk_close( false ); ?>
 
+<?php
+// The chapter's moment: the two kinds of photograph on one sheet, joined the way the book joins everything, by one thin
+// line. It leaves the place from a ring round the junction and ends at the edge of the person's photograph, never on
+// the face. The ring and the line are in the aerial's own units (1280 by 720, as it fills the sheet).
+?>
+<?php log_bk_open( '10', 'מלמעלה ובגובה העיניים', 'bk-meet', 'night' ); ?>
+	<figure class="bk-meet__place">
+		<?php echo log_bk_photo( 'aerial.jpg', 'צילום אוויר של כיכר. עיגול דק מסמן אותה, ומשם קו עובר אל צילום של אדם מצוות לוג.', 'bk-meet__aerial', 'mid' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<span class="bk-meet__ring" style="--x: 471; --y: 310; --r: 70" aria-hidden="true"></span>
+		<i class="bk-meet__line" style="--x: 471; --y: 310; --r: 70" aria-hidden="true"></i>
+		<span class="bk-meet__tag glass glass--dark" style="--x: 471; --y: 310; --r: 70" aria-hidden="true">מלמעלה: הצומת</span>
+	</figure>
+	<?php log_bk_head( '10', 'מלמעלה, ובגובה העיניים', 'צילום אוויר מראה את התמונה המלאה. צילום של אדם מראה מי עושה את העבודה. קו אחד עובר מהמקום אל האדם.' ); ?>
+	<figure class="bk-meet__person">
+		<?php echo log_bk_photo( 'person-3.jpg', 'מישהו מצוות לוג, במשרד', 'bk-photo--bleed' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<p class="bk-meet__name glass glass--dark" aria-hidden="true"><b>שם פרטי ומשפחה</b><span>תפקיד בלוג</span></p>
+	</figure>
+	<p class="bk-meet__note">הקו יוצא מהמקום ונגמר בשולי הצילום של האדם. אף פעם לא על הפנים.</p>
+<?php log_bk_close(); ?>
+
 <?php log_bk_open( '10', 'שני סוגי צילום', 'bk-photos' ); ?>
 	<?php log_bk_head( '10', 'שני סוגי צילום', 'מלמעלה, כדי לראות את התמונה המלאה. ובגובה העיניים, כדי לראות מי עושה את העבודה.' ); ?>
 	<div class="bk-photos__cols">
@@ -78,6 +98,47 @@
 			<p><b>אדם:</b> השם בקצה הצילום, מעל קו שנכנס מהקצה ונגמר בנקודה. לא עובר על הפנים.</p>
 		</div>
 	</div>
+<?php log_bk_close(); ?>
+
+<?php
+// The chapter's moment: one icon drawn ten times its size as a planning sheet, on its 48 grid, inside its dashed
+// margin, measured like the plan on the map, and keyed like a plan: numbered marks on the drawing, the legend beside
+// it. The drawing is in sheet units (580 by 720); the icon's own unit is ten of them, from 60, 150.
+$build_keys = [
+	[ 130, 220, 'שוליים', 'ריבוע של 48, ושוליים של 4 מכל צד. שום דבר לא יוצא מהקו המקווקו.' ],
+	[ 480, 605, 'קו', 'קו אחד דק, באותו עובי בכל גודל. קצוות וחיבורים מעוגלים, בלי מילוי.' ],
+	[ 240, 450, 'כתום', 'כתום על חלק אחד: החלק שעליו מדברים.' ],
+	[ 315, 350, 'מקווקו', 'מה שעוד לא נבנה, כמו בתכנית על המפה.' ],
+	[ 465, 405, 'עיגול', 'עיגול קטן הוא עץ, אדם או נקודה. נבנה מאותו קו.' ],
+];
+?>
+<?php log_bk_open( '11', 'נבנה כמו תכנית', 'bk-build', 'night' ); ?>
+	<figure class="bk-build__fig">
+		<svg viewBox="0 0 580 720" role="img" aria-label="האייקון תכנון עירוני מצויר בגדול על רשת של 48, עם השוליים במקווקו, מידה של 48 מעליו ומשמאלו, וחמישה מספרים שמסמנים את חלקיו.">
+			<g class="bk-build__grid">
+				<?php for ( $i = 0; $i <= 12; $i++ ) : ?>
+					<path d="M<?php echo 60 + 40 * $i; ?> 150V630M60 <?php echo 150 + 40 * $i; ?>H540"/>
+				<?php endfor; ?>
+			</g>
+			<rect class="bk-build__margin" x="100" y="190" width="400" height="400"/>
+			<g class="cty__dim bk-build__dim">
+				<path class="cty__dim-line" d="M60 112H540M28 150V630"/>
+				<path class="cty__dim-ticks" d="M60 106v12M540 106v12M22 150h12M22 630h12"/>
+				<rect class="cty__chip" x="282" y="99" width="36" height="26" rx="13"/><text x="300" y="112">48</text>
+				<rect class="cty__chip" x="15" y="377" width="26" height="36" rx="13"/><text x="28" y="395" transform="rotate(-90 28 395)">48</text>
+			</g>
+			<svg class="bk-build__ico" x="60" y="150" width="480" height="480" viewBox="0 0 48 48"><?php echo log_icons()['urban'][1]; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed markup from log_icons() ?></svg>
+			<?php foreach ( $build_keys as $i => [ $x, $y ] ) : ?>
+				<g class="bk-build__key"><circle cx="<?php echo (int) $x; ?>" cy="<?php echo (int) $y; ?>" r="13"/><text x="<?php echo (int) $x; ?>" y="<?php echo (int) $y; ?>"><?php echo (int) $i + 1; ?></text></g>
+			<?php endforeach; ?>
+		</svg>
+	</figure>
+	<?php log_bk_head( '11', 'נבנה כמו תכנית', 'כל אייקון משורטט על ריבוע של 48, כמו גיליון תכנון: רשת, שוליים ומקרא.' ); ?>
+	<ol class="bk-build__legend">
+		<?php foreach ( $build_keys as $i => [ , , $name, $text ] ) : ?>
+			<li><span class="bk-build__n" aria-hidden="true"><?php echo (int) $i + 1; ?></span><p><b><?php echo esc_html( $name ); ?>.</b> <?php echo esc_html( $text ); ?></p></li>
+		<?php endforeach; ?>
+	</ol>
 <?php log_bk_close(); ?>
 
 <?php log_bk_open( '11', 'שמונה עשר סימנים', 'bk-icons' ); ?>
