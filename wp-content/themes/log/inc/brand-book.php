@@ -533,7 +533,7 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 			// under them that ends in the dot. Nothing in the quarter where LinkedIn sets the page's logo.
 			$format = 'banner';
 			$ground = 'night';
-			$body   = log_city( [ 'w' => 1584, 'h' => 396, 'seed' => 23, 'cols' => 22, 'rows' => 12, 'scale' => 0.62, 'theta' => 36, 'cx' => 0.3, 'cy' => 0.56, 'plan' => [ [ 9, 4 ], [ 13, 4 ], [ 13, 7 ], [ 9, 7 ] ], 'ghosts' => true, 'dims' => false, 'area' => false, 'class' => 'm-city' ] )
+			$body   = log_city( [ 'w' => 1584, 'h' => 396, 'seed' => 23, 'cols' => 22, 'rows' => 12, 'scale' => 0.62, 'theta' => 36, 'cx' => 0.36, 'cy' => 0.5, 'plan' => [ [ 9, 4 ], [ 13, 4 ], [ 13, 7 ], [ 9, 7 ] ], 'ghosts' => true, 'dims' => false, 'area' => false, 'class' => 'm-city' ] )
 				. '<div class="m-body m-body--banner">' . $title( 'אנחנו הצומת', 'm-title--xl' ) . '<i class="ln ln--dot" aria-hidden="true"><i class="ln__dot"></i></i><p class="m-sub">תכנון עירוני וניהול פרויקטים, מהשכונה ועד המדינה.</p></div>';
 			break;
 		case 'facebook':

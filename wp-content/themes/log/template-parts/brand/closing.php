@@ -3,20 +3,29 @@
  * Chapter 14 and the way out: what is never done, four things to remember, and the last sheet.
  */
 ?>
+<?php
+// What is never done, each drawn wrong and struck through: [the wrong specimen, the rule].
+$donts = [
+	[ '<span class="bk-dont__colours"><i></i><i></i><i></i></span>', 'לא מוסיפים צבע שלישי בשביל גיוון.' ],
+	[ '<span class="bk-dont__logo">' . log_logo( [ 'variant' => 'color' ] ) . '</span>', 'לא צובעים, לא מותחים ולא מציירים מחדש את הלוגו.' ],
+	[ '<span class="bk-dont__dots">כותרת<i></i> שנייה<i></i></span>', 'לא יותר מנקודה כתומה אחת בעמוד. חוץ ממפה וגרף, שבהם כל נקודה היא נתון.' ],
+	[ log_bk_photo( 'person-5.jpg', '', 'bk-dont__face' ) . '<i class="bk-dont__over"></i>', 'לא קווים על פנים של אנשים.' ],
+	[ '<span class="bk-dont__thick">כותרת</span>', 'לא קווים עבים ולא מסגרות מלאות. פינה מעוגלת רק בקו דק.' ],
+	[ '<span class="bk-dont__out"><b>תווית ארוכה שיוצאת מהגרף</b><i style="--v:.5"></i><i style="--v:.8"></i><i style="--v:.35"></i></span>', 'לא טקסט שיוצא מהמסגרת, גם לא תווית של גרף.' ],
+	[ '<span class="bk-dont__ring"><i></i></span>', 'לא עיגול עם טבעת סביב נקודה.' ],
+	[ '<span class="bk-dont__stub"><i></i></span>', 'לא קו שעוצר באמצע העמוד בלי סיבה.' ],
+];
+?>
 <?php log_bk_open( '14', 'מה לא עושים', 'bk-donts' ); ?>
-	<?php log_bk_head( '14', 'מה לא עושים' ); ?>
-	<?php
-	log_bk_rules( [
-		'לא מוסיפים צבע שלישי בשביל גיוון.',
-		'לא צובעים, לא מותחים ולא מציירים מחדש את הלוגו.',
-		'לא יותר מנקודה כתומה אחת בעמוד. חוץ ממפה וגרף, שבהם כל נקודה היא נתון.',
-		'לא קווים על פנים של אנשים.',
-		'לא קווים עבים ולא מסגרות מלאות. פינה מעוגלת רק בקו דק.',
-		'לא טקסט שיוצא מהמסגרת, גם לא תווית של גרף.',
-		'לא עיגול עם טבעת סביב נקודה.',
-		'לא קו שעוצר באמצע העמוד בלי סיבה.',
-	], 'bk-rules--2 bk-rules--big' );
-	?>
+	<?php log_bk_head( '14', 'מה לא עושים', 'כל טעות כאן צוירה בכוונה, ונמחקה בקו.' ); ?>
+	<ul class="bk-donts__grid">
+		<?php foreach ( $donts as [ $spec, $rule ] ) : ?>
+			<li>
+				<div class="bk-dont" aria-hidden="true"><?php echo $spec; // phpcs:ignore WordPress.Security.EscapeOutput -- built above ?></div>
+				<p><?php echo esc_html( $rule ); ?></p>
+			</li>
+		<?php endforeach; ?>
+	</ul>
 <?php log_bk_close(); ?>
 
 <section class="bk-page bk-page--night bk-remember" id="end" data-chapter="" aria-label="ארבעה דברים לזכור">

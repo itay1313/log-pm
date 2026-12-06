@@ -4,12 +4,15 @@
  * live miniature (log_bk_mini), drawn with the real lines, type and photographs.
  */
 
-$highlights = [ [ 'logo', 'הלוגו' ], [ 'jobs', 'משרות' ], [ 'person-5.jpg', 'האנשים שלנו' ], [ 'projects', 'פרויקטים' ], [ 'team.jpg', 'מאחורי הקלעים' ], [ 'dogs', 'כלבי המשרד' ] ];
-// Thin white glyphs for the highlight covers: one touch of orange each, nothing filled.
+$highlights = [ [ 'logo', 'הלוגו' ], [ 'jobs', 'משרות' ], [ 'people', 'האנשים שלנו' ], [ 'projects', 'פרויקטים' ], [ 'scenes', 'מאחורי הקלעים' ], [ 'dogs', 'כלבי המשרד' ] ];
+// Thin white glyphs for the highlight covers, drawn rather than photographed (a photograph of people dates fast): one
+// touch of orange each, nothing filled.
 $glyph = [
-	'jobs'     => '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8h14l8 8v24H14z"/><path d="M28 8v8h8"/><path class="is-works" d="M19 24h12M19 30h12M19 36h7"/></svg>',
-	'projects' => '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40h36M12 40V20h8v20M24 40V10h10v30"/><path class="is-works" d="M28 16h2M28 22h2M28 28h2"/></svg>',
-	'dogs'     => '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="10" width="28" height="28" rx="6"/><path class="is-works" d="M24 32c-6-4-8-7-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 3-2 6-8 10z"/></svg>',
+	'jobs'     => '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="16" width="32" height="22" rx="3"/><path d="M8 26h32"/><path class="is-works" d="M19 16v-4h10v4M22 26v3h4v-3"/></svg>',
+	'people'   => '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="17" r="5.5"/><path d="M7 38a11 11 0 0 1 22 0"/><circle class="is-works" cx="32" cy="19" r="4.5"/><path class="is-works" d="M25 37.5a8.5 8.5 0 0 1 16 0"/></svg>',
+	'projects' => '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40h36M10 40V22h10v18M24 40V10h12v30"/><path class="is-works" d="M28 16h4M28 22h4M28 28h4"/></svg>',
+	'scenes'   => '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 16v-6h6M34 10h6v6M40 32v6h-6M14 38H8v-6"/><circle class="is-works" cx="24" cy="24" r="4"/></svg>',
+	'dogs'     => '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 17q4-4 8 0M29 17q4-4 8 0"/><path class="is-works" d="M24 32c-4.5-3-7-5.2-7-7.8a3.2 3.2 0 0 1 7-1 3.2 3.2 0 0 1 7 1c0 2.6-2.5 4.8-7 7.8z"/><path d="M24 32v3M17 34q3.5 4.5 7 1q3.5 3.5 7-1"/></svg>',
 ];
 ?>
 <?php log_bk_open( '13', 'פוסט וסטורי', 'bk-social' ); ?>
@@ -18,7 +21,7 @@ $glyph = [
 		<ul class="bk-social__frames">
 			<li><?php echo log_bk_mini( 'post-person', 0.2, [ 'label' => 'פוסט אנשים' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><p class="bk-cap">פוסט אנשים · 1080 על 1350</p></li>
 			<li><?php echo log_bk_mini( 'post-place', 0.2, [ 'label' => 'פוסט מקום' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><p class="bk-cap">פוסט מקום · 1080 על 1350</p></li>
-			<li><?php echo log_bk_mini( 'story', 0.1407, [ 'label' => 'סטורי' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><p class="bk-cap">סטורי · 1080 על 1920</p></li>
+			<li><?php echo log_bk_mini( 'story', 0.2, [ 'label' => 'סטורי' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><p class="bk-cap">סטורי · 1080 על 1920</p></li>
 		</ul>
 		<?php
 		log_bk_rules( [
@@ -34,32 +37,28 @@ $glyph = [
 <?php log_bk_close(); ?>
 
 <?php log_bk_open( '13', 'עיצובים להיילייטס', 'bk-highlights', 'night' ); ?>
-	<?php log_bk_head( '13', 'עיצובים להיילייטס', 'אותה מסגרת לכולם: ה־O של הלוגו. בפנים סימן, אייקון בקו דק או צילום.' ); ?>
+	<?php log_bk_head( '13', 'עיצובים להיילייטס', 'אותה מסגרת לכולם: ה־O של הלוגו. בפנים הלוגו או אייקון בקו דק, לא צילום.' ); ?>
 	<ul class="bk-highlights__row">
 		<?php foreach ( $highlights as [ $what, $name ] ) : ?>
 			<li>
 				<?php
-				if ( str_ends_with( $what, '.jpg' ) ) {
-					echo log_bk_person( $what ); // phpcs:ignore WordPress.Security.EscapeOutput
-				} else {
-					echo log_circle( 'split', $what === 'logo' ? log_logo( [ 'variant' => 'night' ] ) : $glyph[ $what ] ); // phpcs:ignore WordPress.Security.EscapeOutput
-				}
+				echo log_circle( 'split', $what === 'logo' ? log_logo( [ 'variant' => 'night' ] ) : $glyph[ $what ], [ 'class' => 'is-' . $what ] ); // phpcs:ignore WordPress.Security.EscapeOutput
 				?>
 				<h3><?php echo esc_html( $name ); ?></h3>
 			</li>
 		<?php endforeach; ?>
 	</ul>
-	<p class="bk-note">רקע אספלט. ה־O בקו דק, כתום ואפור לסירוגין. אייקון בקו לבן דק עם נגיעה אחת של כתום. צילום של אדם או צוות בצבע, בתוך ה־O.</p>
+	<p class="bk-note">רקע אספלט. ה־O בקו דק, כתום ואפור לסירוגין. בפנים אייקון בקו לבן דק עם נגיעה אחת של כתום, ממורכז. בלי צילומים: צילום של אנשים מתיישן מהר, ואייקון לא.</p>
 <?php log_bk_close(); ?>
 
 <?php log_bk_open( '13', 'באנר ללינקדאין', 'bk-banner' ); ?>
-	<?php log_bk_head( '13', 'באנר ללינקדאין', 'כמו שער הספר, בלי לוגו. תמונת הפרופיל של הדף היא הלוגו.' ); ?>
+	<?php log_bk_head( '13', 'באנר ללינקדאין', 'מצויר, לא מצולם: העיר בקווים והתכנית בכתום. בלי לוגו, כי תמונת הפרופיל של הדף היא הלוגו.' ); ?>
 	<div class="bk-banner__stage">
 		<?php echo log_bk_mini( 'banner', 0.7235, [ 'label' => 'באנר ללינקדאין' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<div class="bk-banner__avatar"><?php echo log_logo( [ 'variant' => 'color', 'tagline' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 	</div>
 	<h3>לינקדאין · 1584 על 396</h3>
-	<p class="bk-banner__text">צילום אוויר עם שכבה שמאפירה. הקווים נחתכים ברבע השמאלי, מעל תמונת הפרופיל, והטקסט מימין. בתמונה: הבאנר בדף החברה, עם תמונת הפרופיל.</p>
+	<p class="bk-banner__text">הטקסט מימין, בשטח שלינקדאין לא מסתיר בשום מסך. בלי קווי גריד ובלי נקודות מסביב: קו אחד מתחת לכותרת, שנגמר בנקודה. בתמונה: הבאנר בדף החברה, עם תמונת הפרופיל.</p>
 <?php log_bk_close(); ?>
 
 <?php log_bk_open( '13', 'פייסבוק וחתימה', 'bk-fb' ); ?>
@@ -71,12 +70,16 @@ $glyph = [
 		</div>
 		<div>
 			<div class="bk-sign" role="img" aria-label="חתימה למייל">
-				<p><b>שם פרטי ומשפחה</b> · תפקיד בלוג</p>
-				<?php echo log_line( 'dot' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-				<p>טלפון · מייל · אתר</p>
+				<div class="bk-sign__rows">
+					<p class="bk-sign__name"><b>שם פרטי ומשפחה</b><span>מנהלת פרויקטים · לוג</span></p>
+					<?php echo log_line( 'dot', [ 'draw' => '' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<p class="bk-sign__contact"><span><small>נייד</small><bdi>050-0000000</bdi></span><span><small>משרד</small><bdi>03-5121551</bdi></span></p>
+					<p class="bk-sign__contact"><bdi>name@log-pm.co.il</bdi><bdi>log-pm.co.il</bdi><span>לינקדאין</span></p>
+					<p class="bk-sign__addr">רח' הארבעה 18 א', תל אביב-יפו</p>
+				</div>
 				<?php echo log_logo( [ 'variant' => 'color', 'tagline' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			</div>
-			<h3>חתימה למייל · רוחב 600</h3><p>שם ותפקיד מעל קו עם נקודה, פרטי קשר מתחתיו. הלוגו כתמונה אחת.</p>
+			<h3>חתימה למייל · רוחב 600</h3><p>שם ותפקיד מעל קו שנגמר בנקודה. מתחתיו טלפונים, מייל, אתר וכתובת, בשורות קצרות. הלוגו משמאל, כתמונה אחת.</p>
 		</div>
 	</div>
 <?php log_bk_close(); ?>
