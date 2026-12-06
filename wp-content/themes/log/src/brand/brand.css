@@ -976,20 +976,35 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
    captions the next, so both read along the same lines. */
 .bk-fb__cols { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; grid-auto-flow: column; column-gap: calc(40 * var(--u)); margin-top: calc(26 * var(--u)); align-items: start; }
 .bk-fb__cols > div { display: contents; }
-.bk-fb__cols .bk-sign { align-self: stretch; align-content: center; }
 .bk-fb__cols h3 { margin-block: calc(14 * var(--u)) calc(2 * var(--u)); }
-.bk-sign { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: calc(24 * var(--u)); padding: calc(26 * var(--u)) calc(26 * var(--u)) calc(24 * var(--u)); background: var(--paper-2); box-shadow: inset 0 0 0 var(--hair) var(--rule); font-size: calc(13 * var(--u)); line-height: 1.5; }
-.bk-sign__rows { display: grid; gap: calc(6 * var(--u)); }
-.bk-sign__name { display: grid; }
-.bk-sign__name span { color: var(--muted); }
-.bk-sign__rows .ln { margin-block: calc(8 * var(--u)) calc(6 * var(--u)); }
-.bk-sign__contact { display: flex; flex-wrap: wrap; gap: 0 calc(14 * var(--u)); font-variant-numeric: tabular-nums; }
-.bk-sign__contact > * + * { padding-inline-start: calc(14 * var(--u)); border-inline-start: var(--hair) solid var(--rule); }
-.bk-sign__contact small { margin-inline-end: .4em; font-size: 1em; color: var(--muted); }
-.bk-sign__addr { color: var(--muted); }
-.bk-sign b { font: var(--fw-bold) calc(17 * var(--u))/1.2 var(--font-display); }
-.bk-sign .ln { margin-inline-start: calc(-26 * var(--u)); width: calc(100% + 26 * var(--u)); }
-.bk-sign .logo { --logo-w: calc(96 * var(--u)); }
+
+/* The email signature, shown where it lives: at the foot of a short message, at its real width (600), with the
+   rules beside it. The message is paper-2 on paper, one hairline and one soft shadow from above, like the banner's
+   avatar. Inside, the signature keeps email's limits: text, one line with its dot, the logo, one capsule. */
+.bk-mailsign { --ground: var(--paper); }
+.bk-mailsign > .bk-head, .bk-mailsign > .bk-rules { margin-inline-end: calc(648 * var(--u)); }
+.bk-mailsign > .bk-rules { margin-top: calc(26 * var(--u)); }
+.bk-mail { position: absolute; left: calc(67 * var(--u)); top: calc(92 * var(--u)); width: calc(600 * var(--u)); margin: 0; background: var(--paper-2); box-shadow: 0 0 0 var(--hair) var(--rule), 0 calc(18 * var(--u)) calc(40 * var(--u)) calc(-18 * var(--u)) color-mix(in srgb, var(--night-deep) 40%, transparent); font-size: calc(15 * var(--u)); line-height: 1.6; }
+.bk-mail__head { display: grid; gap: calc(4 * var(--u)); padding: calc(16 * var(--u)) calc(28 * var(--u)); border-bottom: var(--hair) solid var(--rule); font-size: calc(14 * var(--u)); }
+.bk-mail__head small { display: inline-block; min-width: calc(44 * var(--u)); font-size: 1em; color: var(--muted); }
+.bk-mail__body { display: grid; gap: calc(10 * var(--u)); padding: calc(24 * var(--u)) calc(28 * var(--u)) calc(30 * var(--u)); }
+.bk-sig { margin-top: calc(18 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.5; }
+.bk-sig__hi { margin-bottom: calc(10 * var(--u)); font-size: calc(15 * var(--u)); }
+.bk-sig__name { display: grid; gap: calc(2 * var(--u)); }
+.bk-sig__name b { font: var(--fw-bold) calc(19 * var(--u))/1.2 var(--font-display); }
+.bk-sig__name span { color: var(--muted); }
+.bk-sig .ln { margin-block: calc(14 * var(--u)) calc(16 * var(--u)); }
+.bk-sig__foot { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: calc(24 * var(--u)); }
+.bk-sig__contact { display: grid; justify-items: start; gap: calc(4 * var(--u)); font-variant-numeric: tabular-nums; }
+.bk-sig__contact u { text-decoration-color: var(--rule); text-decoration-thickness: var(--hair); text-underline-offset: .25em; }
+.bk-sig__contact p { display: flex; flex-wrap: wrap; gap: 0 calc(14 * var(--u)); }
+.bk-sig__contact p > * + * { padding-inline-start: calc(14 * var(--u)); border-inline-start: var(--hair) solid var(--rule); }
+.bk-sig__contact small { margin-inline-end: .4em; font-size: 1em; color: var(--muted); }
+.bk-sig__cta { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); margin-top: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: var(--r-button); background: var(--night); color: var(--night-ink); font: var(--fw-medium) calc(13 * var(--u))/1.2 var(--font-display); }
+.bk-sig__cta i { font-style: normal; }
+/* The name line runs 1.29 times the mark's width in Assistant and widens the mark with it; the box is set to that
+   width so the logo stays inside the card. */
+.bk-sig .logo { --logo-w: calc(88 * var(--u)); width: calc(114 * var(--u)); }
 
 
 .bk-remember .bk-rows { margin-top: calc(40 * var(--u)); position: relative; }
@@ -1265,7 +1280,13 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-build__legend b { font-family: var(--font-display); color: var(--ink); }
 
 @media screen and (max-width: 1099px) {
-  .bk-street > .bk-head, .bk-meet > .bk-head, .bk-build > .bk-head, .bk-build__legend { margin-inline-end: 0; }
+  .bk-street > .bk-head, .bk-meet > .bk-head, .bk-build > .bk-head, .bk-build__legend, .bk-mailsign > .bk-head, .bk-mailsign > .bk-rules { margin-inline-end: 0; }
+  .bk-mail { position: relative; inset: auto; order: 1; width: auto; margin: 24px 0 0; }
+  .bk-mailsign > .bk-rules { order: 2; margin-top: 20px; }
+  .bk-mailsign .bk-folio { order: 3; }
+  .bk-mail__head, .bk-mail__body { padding-inline: 20px; }
+  .bk-sig__contact p { display: grid; gap: 4px; }
+  .bk-sig__contact p > * + * { padding-inline-start: 0; border-inline-start: 0; }
   :is(.bk-street, .bk-meet, .bk-build) .bk-title { font-size: var(--fs-title); }
   .bk-street__fig, .bk-build__fig { position: relative; inset: auto; order: 1; width: auto; margin: 28px calc(-1 * var(--m)) 0; }
   .bk-street__fig { aspect-ratio: 742 / 720; }

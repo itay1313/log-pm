@@ -61,25 +61,62 @@ $glyph = [
 	<p class="bk-banner__text">הטקסט מימין, בשטח שלינקדאין לא מסתיר בשום מסך. בלי קווי גריד ובלי נקודות מסביב: קו אחד מתחת לכותרת, שנגמר בנקודה. בתמונה: הבאנר בדף החברה, עם תמונת הפרופיל.</p>
 <?php log_bk_close(); ?>
 
-<?php log_bk_open( '13', 'פייסבוק וחתימה', 'bk-fb' ); ?>
-	<?php log_bk_head( '13', 'פייסבוק וחתימה', 'אותה שפה מחוץ לפוסטים: כותרת, קו דק ונקודה אחת.' ); ?>
+<?php log_bk_open( '13', 'פייסבוק', 'bk-fb' ); ?>
+	<?php log_bk_head( '13', 'פייסבוק', 'אותה שפה מחוץ לפוסטים: כותרת, קו דק ונקודה אחת.' ); ?>
 	<div class="bk-fb__cols">
 		<div>
 			<?php echo log_bk_mini( 'facebook', 0.82, [ 'label' => 'תמונת נושא לפייסבוק' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<h3>פייסבוק · 851 על 315</h3><p>הנקודה בחיתוך של הקו עם קצה הצילום.</p>
 		</div>
 		<div>
-			<div class="bk-sign" role="img" aria-label="חתימה למייל">
-				<div class="bk-sign__rows">
-					<p class="bk-sign__name"><b>שם פרטי ומשפחה</b><span>מנהלת פרויקטים · לוג</span></p>
-					<?php echo log_line( 'dot', [ 'draw' => '' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-					<p class="bk-sign__contact"><span><small>נייד</small><bdi>050-0000000</bdi></span><span><small>משרד</small><bdi>03-5121551</bdi></span></p>
-					<p class="bk-sign__contact"><bdi>name@log-pm.co.il</bdi><bdi>log-pm.co.il</bdi><span>לינקדאין</span></p>
-					<p class="bk-sign__addr">רח' הארבעה 18 א', תל אביב-יפו</p>
-				</div>
-				<?php echo log_logo( [ 'variant' => 'color', 'tagline' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			</div>
-			<h3>חתימה למייל · רוחב 600</h3><p>שם ותפקיד מעל קו שנגמר בנקודה. מתחתיו טלפונים, מייל, אתר וכתובת, בשורות קצרות. הלוגו משמאל, כתמונה אחת.</p>
+			<?php
+			log_bk_rules( [
+				[ 'צילום', 'הצוות או צילום אוויר של פרויקט, בצד אחד.' ],
+				[ 'כותרת', 'כותרת קצרה ומשפט אחד בצד השני, על נייר.' ],
+				[ 'קו', 'יוצא מתחת לכותרת ונגמר בנקודה, בדיוק בקצה הצילום.' ],
+			] );
+			?>
 		</div>
 	</div>
+<?php log_bk_close(); ?>
+
+<?php
+// The email signature, rebuilt from the one LOG sends today (6.12.2026), with the same load: greeting, name, role,
+// address, phone, site, the logo with its name line, and the button to the open jobs. Shown at its real width, 600,
+// at the foot of a message. The person here is a placeholder; LOG's address and site are its own.
+?>
+<?php log_bk_open( '13', 'חתימה למייל', 'bk-mailsign' ); ?>
+	<figure class="bk-mail" role="img" aria-label="הודעת מייל קצרה, ובסופה החתימה של לוג: ברכה, שם ותפקיד מעל קו שנגמר בנקודה כתומה, כתובת, טלפון ואתר, הלוגו עם שורת השם, וכפתור כהה למשרות הפתוחות.">
+		<div class="bk-mail__head" aria-hidden="true">
+			<p><small>מאת</small>שם פרטי ומשפחה</p>
+			<p><small>נושא</small>לוח זמנים מעודכן להגשת התכנית</p>
+		</div>
+		<div class="bk-mail__body" aria-hidden="true">
+			<p>היי,</p>
+			<p>מצרף את לוח הזמנים המעודכן. הדיון נקבע ל־14.1, וכל המסמכים יוגשו עד 31.12.</p>
+			<div class="bk-sig">
+				<p class="bk-sig__hi">בברכה,</p>
+				<p class="bk-sig__name"><b>שם פרטי ומשפחה</b><span>מנהל תפעול ומשאבי אנוש</span></p>
+				<?php echo log_line( 'dot', [ 'draw' => '' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<div class="bk-sig__foot">
+					<div class="bk-sig__contact">
+						<u>רח' הארבעה 18 א', תל אביב-יפו</u>
+						<p><span><small>נייד</small><bdi>050-0000000</bdi></span><u><bdi>log-pm.co.il</bdi></u></p>
+						<span class="bk-sig__cta">למשרות הפתוחות <i>←</i></span>
+					</div>
+					<?php echo log_logo( [ 'variant' => 'color', 'tagline' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				</div>
+			</div>
+		</div>
+	</figure>
+	<?php log_bk_head( '13', 'חתימה למייל', 'נבנתה מהחתימה של היום, עם אותו תוכן. השפה מסדרת אותה: קו אחד, נקודה אחת, שורות קצרות.' ); ?>
+	<?php
+	log_bk_rules( [
+		[ 'אותו תוכן', 'ברכה, שם, תפקיד, כתובת, טלפון, אתר, לוגו וכפתור למשרות. כמו היום, בסדר של השפה.' ],
+		[ 'קו ונקודה', 'שם ותפקיד מעל קו דק שנגמר בנקודה כתומה. זה הכתום היחיד בחתימה, חוץ מהלוגו.' ],
+		[ 'פרטים', 'כתובת, טלפון ואתר בשתי שורות קצרות. הכתובת והאתר הם קישורים.' ],
+		[ 'משרות', 'כפתור קפסולה באספלט עם טקסט בהיר, במקום הסגול.' ],
+		[ 'במייל', 'רוחב 600. הכול טקסט חוץ מהלוגו, כדי שייקרא גם כשתמונות חסומות. Assistant, ואם אין אותו, Arial.' ],
+	] );
+	?>
 <?php log_bk_close(); ?>
