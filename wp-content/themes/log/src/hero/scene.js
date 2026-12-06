@@ -832,17 +832,11 @@ function siteBuildings(material, line, face = 1) {
           float ff = max(fwidth(fy), 1e-5);
           float floors = 1.0 - clamp(abs(fract(fy - 0.5) - 0.5) / ff, 0.0, 1.0);
           floors *= 0.5 * (1.0 - smoothstep(0.07, 0.15, ff));
-          // Inside the plan the floors are a light line under bright edges (the book's orange glass); packed close
-          // at a distance they would otherwise fill the face and read as solid orange.
-          floors *= 1.0 - 0.3 * vSite * uTint;
           float lines = wall * max(max(corner, roofLine) * 0.95, floors);
           float grain = fract(sin(dot(floor(gl_FragCoord.xy / 4.0), vec2(12.9898, 78.233))) * 43758.5453);
-          // Inside the plan half of each face stays, in the glass tint, so the walls read between their edges.
-          if (lines < 0.3 && grain >= max(uFace, vSite * uTint * 0.5)) discard;`)
+          if (lines < 0.3 && grain >= uFace) discard;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        // Orange glass, as in the book's drawn city: the night seen through an orange tint; the edges and the floor
-        // lines carry the orange, not the faces.
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(uDimColor, uSiteColor, 0.26), vSite * uTint);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uSiteColor * 0.42, vSite * uTint * 0.7);
         diffuseColor.rgb = mix(diffuseColor.rgb, uDimColor, (1.0 - vSite) * uDim * uSiteOn);`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
         vec3 lineColor = mix(mix(uLine, uSiteColor, vSite * uTint), uQuiet, (1.0 - vSite) * uDim * uSiteOn);
