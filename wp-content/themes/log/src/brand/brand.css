@@ -549,19 +549,14 @@ img, svg { display: block; max-width: 100%; }
 .m-side--wide { width: 57%; }
 
 /* Opener and cover: the label and the headline sit on the horizontal line; the sentence hangs under it. */
-.mt-opener .m-body, .mt-cover .m-body { top: calc(442 * var(--q)); translate: 0 -100%; color: var(--night-ink); }
-.mt-opener .m-sub, .mt-cover .m-sub { position: absolute; top: calc(100% + 42 * var(--q)); margin: 0; color: var(--works); font-size: calc(26 * var(--q)); white-space: nowrap; }
-.mt-cover .m-body { top: calc(430 * var(--q)); }
-.mt-cover .m-sub { color: var(--night-ink); top: calc(100% + 12 * var(--q)); }
-.mt-title .m-body--mid { top: calc(250 * var(--q)); inset-inline: calc(150 * var(--q)); }
-.m-corner { position: absolute; inset: calc(120 * var(--q)) var(--m) calc(170 * var(--q)); border-top: var(--line-w) solid var(--works); border-left: var(--line-w) solid var(--works); border-top-left-radius: calc(72 * var(--q)); }
+.mt-opener .m-body, .mt-cover .m-body { top: calc(575 * var(--q)); translate: 0 -100%; color: var(--night-ink); }
+.mt-opener .m-sub, .mt-cover .m-sub { position: absolute; top: calc(100% + 56 * var(--q)); margin: 0; color: var(--works); font-size: calc(26 * var(--q)); white-space: nowrap; }
+.mt-cover .m-sub { color: var(--night-ink); }
 .mt-person .m-body--side { inset-inline-end: 43%; top: calc(86 * var(--q)); }
 .m-three { margin-top: calc(48 * var(--q)); }
 .m-three li, .m-list li, .m-next li { display: grid; grid-template-columns: calc(84 * var(--q)) 1fr auto; align-items: center; padding: calc(26 * var(--q)) 0; border-top: var(--hair) solid var(--rule); }
 .m-three i, .m-list i, .m-next i { font: var(--fw-light) calc(46 * var(--q))/1 var(--font-figure); font-style: normal; letter-spacing: var(--track-figure); color: var(--rule); }
 .m-three b, .m-list b { font: var(--fw-bold) calc(34 * var(--q))/1 var(--font-display); }
-.mt-quote .m-body--quote { inset-inline-end: 43%; top: calc(210 * var(--q)); }
-p.m-quote { font: var(--fw-headline) calc(60 * var(--q))/1.1 var(--font-headline); letter-spacing: var(--track-headline); text-wrap: balance; }
 .m-name { display: grid; margin-top: calc(48 * var(--q)); font-size: calc(22 * var(--q)); }
 .m-name b { font: var(--fw-bold) calc(28 * var(--q))/1.2 var(--font-display); }
 .m-name span { color: var(--muted); }
@@ -570,15 +565,7 @@ p.m-quote { font: var(--fw-headline) calc(60 * var(--q))/1.1 var(--font-headline
 .m-team .circ { --circ-n: 214; margin-bottom: calc(22 * var(--q)); }
 .m-team b { display: block; font: var(--fw-bold) calc(24 * var(--q))/1.2 var(--font-display); }
 .m-team span { font-size: calc(18 * var(--q)); color: var(--muted); }
-.m-list, .m-table { position: absolute; inset-inline: var(--m); top: calc(176 * var(--q)); }
 .m-list span { font: var(--fw-medium) calc(22 * var(--q))/1 var(--font-display); color: var(--muted); }
-.m-table { width: calc(100% - 2 * var(--m)); border-collapse: collapse; font-size: calc(28 * var(--q)); }
-.m-table th, .m-table td { padding: calc(20 * var(--q)) 0; text-align: start; border-bottom: var(--hair) solid var(--rule); }
-.m-table thead th { font: var(--fw-medium) calc(20 * var(--q))/1 var(--font-display); color: var(--muted); border-bottom: var(--line-w) solid var(--ink); }
-.m-table tbody th { font-family: var(--font-display); font-weight: var(--fw-bold); }
-.m-table td:last-child { font-variant-numeric: tabular-nums; }
-.m-table .is-key td:last-child { color: var(--works-deep); font-weight: var(--fw-bold); }
-.m-source { position: absolute; inset-inline-start: var(--m); bottom: calc(96 * var(--q)); font-size: calc(18 * var(--q)); color: var(--muted); }
 .m-body--list { top: calc(96 * var(--q)); inset-inline-end: 38%; color: var(--night-ink); }
 .m-next { margin-top: calc(40 * var(--q)); }
 .m-next li { grid-template-columns: calc(84 * var(--q)) 1fr; border-color: color-mix(in srgb, var(--night-ink) 26%, transparent); font-size: calc(30 * var(--q)); }
@@ -598,16 +585,150 @@ p.m-quote { font: var(--fw-headline) calc(60 * var(--q))/1.1 var(--font-headline
 .m-body--post .m-sub { color: var(--works); }
 .m-body--story { inset-inline: calc(80 * var(--q)); top: calc(560 * var(--q)); color: var(--night-ink); }
 .m-body--story .m-title { font-size: calc(170 * var(--q)); line-height: .92; max-width: 5em; }
-.m-body--banner { inset-inline: calc(80 * var(--q)) 34%; top: calc(56 * var(--q)); color: var(--night-ink); }
-.m-body--banner .m-kicker { font-size: calc(26 * var(--q)); color: var(--works); }
-.m-body--banner .m-title { font-size: calc(96 * var(--q)); }
-.m-body--banner .m-sub { font-size: calc(28 * var(--q)); color: var(--night-ink); margin-top: calc(44 * var(--q)); }
-.m-body--fb { inset-inline: calc(36 * var(--q)) 60%; top: calc(74 * var(--q)); }
+
+/*
+ * A paper slide's footer (07, "פוטר"): the line at 672 from edge to edge, orange from the start edge for as far into
+ * the deck as the slide is, then grey. Under it LOG's O with the deck's quarter, the slide's number over the total,
+ * the deck's name, the mark at the end side. The book's own folio is the same footer.
+ */
+.m-foot {
+  --p: 0;
+  position: absolute; inset-inline: 0; top: calc(672 * var(--q)); height: calc(48 * var(--q));
+  display: flex; align-items: center; gap: calc(14 * var(--q)); padding-inline: var(--m);
+  font: var(--fw-medium) calc(15 * var(--q))/1 var(--font-display); color: var(--muted);
+}
+.m-foot::before {
+  content: ''; position: absolute; top: 0; inset-inline: 0; height: var(--line-w);
+  background: linear-gradient(to left, var(--works) calc(var(--m) + (100% - 2 * var(--m)) * var(--p)), var(--rule) calc(var(--m) + (100% - 2 * var(--m)) * var(--p) + var(--switch-blend)));
+}
+.m-foot__o .bk-quarters { width: calc(20 * var(--q)); height: calc(20 * var(--q)); }
+.m-foot__n { display: flex; align-items: baseline; gap: calc(5 * var(--q)); font: var(--fw-light) calc(22 * var(--q))/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--ink); }
+.m-foot__n small { font-size: calc(14 * var(--q)); color: var(--muted); }
+.m-foot__name { padding-inline-start: calc(14 * var(--q)); border-inline-start: var(--hair) solid var(--rule); }
+.m-foot .m-mark { position: static; margin-inline-start: auto; }
+.m-foot .m-mark .logo { --logo-w: calc(58 * var(--q)); }
+
+/* Summary: the period in the figure style, and the three numbers the deck will prove, on one row of rules. */
+.m-period { margin-top: calc(20 * var(--q)); font: var(--fw-light) calc(38 * var(--q))/1 var(--font-figure); letter-spacing: var(--track-figure); color: var(--muted); }
+.m-nums { position: absolute; inset-inline: var(--m); top: calc(420 * var(--q)); display: grid; grid-template-columns: repeat(3, 1fr); column-gap: calc(40 * var(--q)); }
+.m-nums li { display: grid; gap: calc(12 * var(--q)); padding-top: calc(20 * var(--q)); border-top: var(--hair) solid var(--rule); }
+.m-nums span { font: var(--fw-light) calc(120 * var(--q))/.9 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--ink); }
+.m-nums small { font-size: calc(20 * var(--q)); color: var(--muted); }
+.m-nums li:last-child { border-top-color: var(--works); }
+.m-nums li:last-child span { color: var(--works-deep); }
+
+/* Agenda: LOG's O as the deck's map, a quarter for each part, the part we are in orange, its row singled out. */
+.m-agenda { position: absolute; inset-inline: var(--m); top: calc(170 * var(--q)); display: grid; grid-template-columns: 1fr calc(380 * var(--q)); column-gap: calc(90 * var(--q)); align-items: center; }
+.m-agenda__o { order: 2; width: 100%; height: auto; --quarters-n: 150; }
+.m-agenda__list li { position: relative; display: grid; grid-template-columns: calc(74 * var(--q)) 1fr; align-items: baseline; row-gap: calc(6 * var(--q)); padding: calc(20 * var(--q)) calc(22 * var(--q)); border-top: var(--hair) solid var(--rule); }
+.m-agenda__list li:last-child { border-bottom: var(--hair) solid var(--rule); }
+.m-agenda__list i { grid-row: span 2; font: var(--fw-light) calc(38 * var(--q))/1 var(--font-figure); font-style: normal; letter-spacing: var(--track-figure); color: var(--muted); }
+.m-agenda__list b { font: var(--fw-bold) calc(32 * var(--q))/1.1 var(--font-display); }
+.m-agenda__list span { font-size: calc(19 * var(--q)); color: var(--muted); }
+.m-agenda__list .is-here { background: color-mix(in srgb, var(--works) 9%, transparent); }
+.m-agenda__list .is-here::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(4 * var(--q)); background: var(--works); }
+.m-agenda__list .is-here i { color: var(--works-deep); }
+
+/* A person, and the quote: the photograph's inner top corner cut round by a quarter of the O. */
+.m-side--cut { border-start-start-radius: calc(300 * var(--q)); }
+.m-side--cut:dir(rtl) { border-radius: 0 calc(300 * var(--q)) 0 0; }
+.mt-quote .m-side { width: 46%; }
+.mt-person .m-side { bottom: calc(48 * var(--q)); }
+.m-body--quote { inset-inline-end: 50%; top: calc(110 * var(--q)); }
+.m-q { --q-mark: 130; --q-size: 92; }
+.m-q .bk-q__text { font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.m-body--quote .m-name { margin-top: calc(56 * var(--q)); }
+.m-name .ln__dot { --dot: calc(12 * var(--q)); }
+
+/* The Gantt: tasks between rules, months as ticks along the top, done solid, planned dashed, today one orange line. */
+.bk-gantt { --name: calc(230 * var(--q)); position: absolute; inset-inline: var(--m); top: calc(190 * var(--q)); }
+.bk-gantt__months { position: relative; height: calc(44 * var(--q)); margin-inline-start: var(--name); border-bottom: var(--line-w) solid var(--ink); }
+.bk-gantt__months li { position: absolute; inset-block: 0; inset-inline-start: calc(var(--at) / var(--n) * 100%); padding-inline-start: calc(10 * var(--q)); border-inline-start: var(--hair) solid var(--rule); font-size: calc(17 * var(--q)); color: var(--muted); }
+.bk-gantt__rows li { display: grid; grid-template-columns: var(--name) 1fr; align-items: center; height: calc(84 * var(--q)); border-bottom: var(--hair) solid var(--rule); }
+.bk-gantt__rows b { font: var(--fw-bold) calc(23 * var(--q))/1.1 var(--font-display); }
+.bk-gantt__rows i { display: block; height: calc(20 * var(--q)); margin-inline-start: calc(var(--from) / var(--n) * 100%); width: calc((var(--to) - var(--from)) / var(--n) * 100%); border-radius: calc(10 * var(--q)); background: var(--slate); }
+.bk-gantt__rows .is-now i { background: var(--works); }
+.bk-gantt__rows .is-plan i { background: none; border: var(--line-w) dashed var(--slate); }
+.bk-gantt__rows .is-plan b { color: var(--muted); }
+.bk-gantt__today { position: absolute; top: calc(44 * var(--q)); bottom: 0; inset-inline-start: calc(var(--name) + (100% - var(--name)) * var(--today) / var(--n)); width: var(--line-w); background: var(--works); }
+.bk-gantt__today::before { content: ''; position: absolute; top: 0; left: 50%; width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2); border-radius: 50%; background: var(--works); }
+.bk-gantt__today::after { content: 'היום'; position: absolute; top: calc(-36 * var(--q)); inset-inline-start: calc(10 * var(--q)); font: var(--fw-bold) calc(15 * var(--q))/1 var(--font-display); color: var(--works-deep); white-space: nowrap; }
+
+/*
+ * The table (12, and every slide with one): heads large enough to read across a room on one dark rule, rows between
+ * hairlines, figures at the end in the figure style. One row is singled out with a light orange ground and an orange
+ * edge at its start. The stage is LOG's O: a quarter a stage, the one reached in orange.
+ */
+.bk-tbl { width: 100%; border-collapse: collapse; font-size: calc(22 * var(--q)); line-height: 1.2; }
+.bk-tbl thead th { padding: 0 calc(18 * var(--q)) calc(14 * var(--q)); border-bottom: var(--line-w) solid var(--ink); font: var(--fw-bold) calc(21 * var(--q))/1 var(--font-display); color: var(--ink); text-align: start; }
+.bk-tbl tbody th, .bk-tbl td { padding: calc(19 * var(--q)) calc(18 * var(--q)); border-bottom: var(--hair) solid var(--rule); text-align: start; vertical-align: middle; }
+.bk-tbl tbody th { font: var(--fw-bold) calc(26 * var(--q))/1.1 var(--font-display); }
+.bk-tbl .bk-tbl__n { text-align: end; }
+.bk-tbl td.bk-tbl__n { font: var(--fw-light) calc(32 * var(--q))/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; }
+.bk-tbl__stage { white-space: nowrap; color: var(--muted); }
+.bk-tbl__stage .bk-quarters { display: inline-block; width: calc(28 * var(--q)); height: calc(28 * var(--q)); margin-inline-end: calc(12 * var(--q)); vertical-align: middle; }
+.bk-tbl .is-key > * { background: color-mix(in srgb, var(--works) 9%, transparent); }
+.bk-tbl .is-key > :first-child { box-shadow: inset calc(-4 * var(--q)) 0 0 var(--works); }
+.bk-tbl .is-key > :first-child:dir(ltr) { box-shadow: inset calc(4 * var(--q)) 0 0 var(--works); }
+.bk-tbl .is-key td.bk-tbl__n { color: var(--works-deep); }
+.bk-tbl--toc tbody th i { display: inline-block; width: calc(64 * var(--q)); font: var(--fw-light) calc(30 * var(--q))/1 var(--font-figure); font-style: normal; letter-spacing: var(--track-figure); color: var(--muted); }
+.bk-tbl--toc td.bk-tbl__n { font-size: calc(24 * var(--q)); color: var(--muted); }
+.bk-tbl__src { margin-top: calc(12 * var(--q)); font-size: var(--fs-cap); color: var(--muted); }
+.bk-mini .bk-tbl { position: absolute; inset-inline: var(--m); top: calc(190 * var(--q)); width: calc(100% - 2 * var(--m)); }
+
+/* The letterhead: A4, the logo with its tagline at the top, the letter on the grid, the slide's line as its footer. */
+.bk-mini--letter { --mw: 794; --mh: 1123; --m: calc(76 * var(--q)); background: var(--paper-2); }
+.m-mark--top { top: calc(64 * var(--q)); bottom: auto; }
+.m-mark--top .logo { --logo-w: calc(150 * var(--q)); }
+.m-letter { position: absolute; inset-inline: var(--m); top: calc(250 * var(--q)); font-size: calc(15 * var(--q)); line-height: 1.6; }
+.m-letter p + p { margin-top: calc(14 * var(--q)); }
+.m-letter__date { font: var(--fw-light) calc(17 * var(--q))/1 var(--font-figure); color: var(--muted); margin-bottom: calc(26 * var(--q)); }
+.m-letter__re { padding-bottom: calc(10 * var(--q)); border-bottom: var(--hair) solid var(--rule); }
+.m-letter__sign { margin-top: calc(40 * var(--q)) !important; }
+.m-foot--letter { top: auto; bottom: 0; height: calc(86 * var(--q)); flex-wrap: wrap; align-content: center; gap: calc(6 * var(--q)) calc(16 * var(--q)); font-size: calc(12 * var(--q)); }
+.m-foot--letter span + span { padding-inline-start: calc(16 * var(--q)); border-inline-start: var(--hair) solid var(--rule); }
+.m-foot--letter span:first-child { color: var(--ink); font-weight: var(--fw-bold); }
+
+/* Social: the people post keeps the face, the banner is drawn, Facebook's line ends on the photograph's edge. */
+.mt-post-person .m-top img { object-position: 50% 22%; }
+.m-city { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.m-body--banner { inset-inline: calc(120 * var(--q)) 46%; top: calc(76 * var(--q)); color: var(--night-ink); }
+.m-body--banner .m-title { font-size: calc(92 * var(--q)); }
+.m-body--banner .ln { --ln-c: var(--works); margin-block: calc(26 * var(--q)) calc(20 * var(--q)); }
+.m-body--banner .m-sub { margin: 0; font-size: calc(24 * var(--q)); color: var(--night-ink); }
+.m-body--fb { inset-inline: calc(40 * var(--q)) 61%; top: calc(64 * var(--q)); }
 .m-body--fb .m-title { font-size: calc(46 * var(--q)); }
-.m-body--fb .ln { margin-block: calc(20 * var(--q)) calc(14 * var(--q)); margin-inline-end: calc(-28 * var(--q)); width: auto; }
-.m-body--fb .m-sub { margin: 0; font-size: calc(16 * var(--q)); }
-.mt-facebook .m-mark { left: auto; inset-inline-start: calc(36 * var(--q)); bottom: calc(30 * var(--q)); }
+.m-body--fb .m-sub { margin-top: calc(40 * var(--q)); font-size: calc(17 * var(--q)); }
+.m-fb-line { position: absolute; top: calc(150 * var(--q)); inset-inline: 0 57%; width: auto; }
+.mt-facebook .m-mark { left: auto; inset-inline-start: calc(40 * var(--q)); bottom: calc(30 * var(--q)); }
 .mt-facebook .m-mark .logo { --logo-w: calc(64 * var(--q)); }
+
+/* 07, "מספרים": one style for every number, four sizes of it. */
+.bk-numbers__row { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: calc(40 * var(--u)); margin-top: calc(30 * var(--u)); }
+.bk-numbers__spec { display: grid; align-content: end; height: calc(150 * var(--u)); margin-bottom: calc(16 * var(--u)); border-bottom: var(--hair) solid var(--rule); font-variant-numeric: tabular-nums; }
+.bk-numbers__spec--big b { font: var(--fw-light) calc(118 * var(--u))/.86 var(--font-figure); letter-spacing: var(--track-figure); color: var(--works-deep); }
+.bk-numbers__spec--big span { padding-block: calc(10 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--u)); color: var(--muted); }
+.bk-numbers__spec--list li { display: flex; align-items: baseline; gap: calc(14 * var(--u)); padding-block: calc(9 * var(--u)); border-top: var(--hair) solid var(--rule); font: var(--fw-bold) calc(17 * var(--u))/1 var(--font-display); }
+.bk-numbers__spec--list i { font: var(--fw-light) calc(24 * var(--u))/1 var(--font-figure); font-style: normal; letter-spacing: var(--track-figure); color: var(--muted); }
+.bk-numbers__spec--list .is-on i { color: var(--works-deep); }
+table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse; }
+.bk-numbers__spec--table th, .bk-numbers__spec--table td { padding-block: calc(9 * var(--u)); border-top: var(--hair) solid var(--rule); }
+.bk-numbers__spec--table th { font: var(--fw-bold) calc(16 * var(--u))/1 var(--font-display); text-align: start; }
+.bk-numbers__spec--table td { font: var(--fw-light) calc(24 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); text-align: end; }
+.bk-numbers__spec--axis { position: relative; }
+.bk-numbers__spec--axis i { position: absolute; inset-inline: 0; bottom: calc(46 * var(--u)); height: var(--line-w); background: var(--ink); }
+.bk-numbers__spec--axis span { position: absolute; bottom: calc(14 * var(--u)); inset-inline-start: calc(var(--at) * 31%); translate: 50% 0; padding-top: calc(14 * var(--u)); font: var(--fw-regular, 400) calc(14 * var(--u))/1 var(--font-figure); color: var(--muted); }
+.bk-numbers__spec--axis span::before { content: ''; position: absolute; top: calc(-8 * var(--u)); left: 50%; width: var(--hair); height: calc(16 * var(--u)); background: var(--ink); }
+.bk-numbers .bk-rules { margin-top: calc(26 * var(--u)); }
+
+/* 07, "פוטר": a slide and a letter, the same line closing both. */
+.bk-footers { display: flex; justify-content: space-between; align-items: start; gap: calc(40 * var(--u)); margin-top: calc(26 * var(--u)); }
+.bk-footers > li:first-child { width: calc(602 * var(--u)); }
+.bk-footers > li:last-child { display: grid; grid-template-columns: auto calc(220 * var(--u)); column-gap: calc(24 * var(--u)); align-items: end; }
+.bk-footers > li:last-child > .bk-mini { grid-row: span 2; }
+.bk-footers .bk-rules { margin-top: calc(18 * var(--u)); }
+.bk-footers h3 { margin-top: calc(10 * var(--u)); }
+.bk-footers .bk-mini--letter { box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) color-mix(in srgb, var(--night) 14%, transparent), inset 0 0 0 var(--hair) var(--rule); }
 
 .bk-minis { display: grid; gap: calc(16 * var(--u)) calc(17 * var(--u)); margin-top: calc(24 * var(--u)); }
 .bk-minis--3 { grid-template-columns: repeat(3, auto); justify-content: space-between; }
@@ -694,20 +815,22 @@ p.m-quote { font: var(--fw-headline) calc(60 * var(--q))/1.1 var(--font-headline
 .bk-data .bk-rules li { padding-block: calc(9 * var(--u)); }
 .bk-data .bk-rules li::before { top: calc(9 * var(--u) + .72em - 4 * var(--u)); }
 
-.bk-timeline { position: relative; }
-.bk-time > .bk-timeline { margin-top: calc(34 * var(--u)); }
-.bk-timeline__line { position: absolute; inset-inline: calc(-1 * var(--m)); top: calc(38 * var(--q) - var(--line-w) / 2); height: var(--line-w); transform-origin: 100% 50%;
+.bk-timeline { position: relative; --tl-y: 118; }
+.bk-time > .bk-timeline { margin-top: calc(40 * var(--u)); }
+.bk-timeline__line { position: absolute; inset-inline: calc(-1 * var(--m)); top: calc(var(--tl-y) * var(--q) - var(--line-w) / 2); height: var(--line-w); transform-origin: 100% 50%;
   background: linear-gradient(to right, var(--works) calc(var(--m) + (100% - 2 * var(--m)) * .125), var(--rule) calc(var(--m) + (100% - 2 * var(--m)) * .125 + var(--switch-blend))); }
 .bk-mini .bk-timeline__line { inset-inline: 0; }
 .bk-timeline ol { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
-.bk-timeline .circ { --circ-n: 76; --ln-c: var(--slate); border-radius: 50%; background: var(--ground, var(--paper)); }
-.bk-mini .bk-timeline .circ { background: var(--paper-2); }
-.bk-timeline .is-now .circ { --ln-c: var(--works); }
-.bk-timeline .circ__in { display: grid; justify-items: center; font-size: calc(30 * var(--q)); }
-.bk-timeline .circ__in small { font: var(--fw-bold) calc(9 * var(--q))/1 var(--font-display); letter-spacing: 0; }
-.bk-timeline h3 { margin-block: calc(18 * var(--q)) calc(14 * var(--q)); font: var(--fw-subhead) calc(34 * var(--q))/1 var(--font-display); letter-spacing: var(--track-heading); }
-.bk-timeline li > p { width: 62%; margin-inline: auto; padding-top: calc(12 * var(--q)); border-top: var(--hair) solid var(--rule); font-size: calc(15 * var(--q)); }
-.bk-timeline li > p b { color: var(--ink); font-family: var(--font-display); margin-inline-end: .6em; }
+.bk-timeline li { display: grid; grid-template-rows: calc(58 * var(--q)) calc(46 * var(--q)) calc(28 * var(--q)) auto; justify-items: center; }
+.bk-timeline__count { display: flex; align-items: baseline; gap: calc(6 * var(--q)); font-size: calc(14 * var(--q)); color: var(--muted); }
+.bk-timeline__n { font: var(--fw-light) calc(48 * var(--q))/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--ink); }
+.bk-timeline h3 { align-self: center; font: var(--fw-bold) calc(24 * var(--q))/1 var(--font-display); letter-spacing: var(--track-heading); }
+.bk-timeline__tick { position: relative; width: var(--line-w); height: 100%; background: var(--slate); }
+.bk-timeline .is-now .bk-timeline__tick { background: var(--works); }
+.bk-timeline .is-now .bk-timeline__tick::after { content: ''; position: absolute; top: 50%; left: 50%; width: calc(var(--dot) * 1.4); height: calc(var(--dot) * 1.4); margin: calc(var(--dot) * -.7); border-radius: 50%; background: var(--works); }
+.bk-timeline .is-now .bk-timeline__n { color: var(--works-deep); }
+.bk-timeline__event { display: grid; gap: calc(6 * var(--q)); width: 70%; padding-top: calc(18 * var(--q)); font-size: calc(16 * var(--q)); color: var(--muted); }
+.bk-timeline__event b { font: var(--fw-light) calc(22 * var(--q))/1 var(--font-figure); letter-spacing: var(--track-figure); color: var(--ink); }
 .bk-time .bk-rules { margin-top: calc(36 * var(--u)); }
 
 /* The drawn city (inc/city.php, styles/city.css). In chapter 08 it is a ground: it fills the sheet under the head and
@@ -1097,7 +1220,7 @@ p.m-quote { font: var(--fw-headline) calc(60 * var(--q))/1.1 var(--font-headline
   /* The full-size chart and timeline take the column; the ones inside miniatures keep the miniature's scale. */
   .bk-data__cols > .bk-chart { --q: calc(var(--col) / 660); }
   .bk-time > .bk-timeline { --q: calc(var(--col) / 900); }
-  .bk-timeline li > p { width: 90%; font-size: 12px; }
+  .bk-timeline__event { width: 92%; font-size: 12px; }
   .bk-photos__people { height: 150px; }
   /* The drawn city follows the words as a band from edge to edge; the map stands between the head and its rules. */
   /* The top third of the drawing is open ground, so the band is pulled up under the words by about that much. */

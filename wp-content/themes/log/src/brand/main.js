@@ -453,18 +453,18 @@ function motion() {
       const tl = scene(time);
       tl.fromTo(time.querySelector('.bk-timeline__line'), { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
       time.querySelectorAll('.bk-timeline li').forEach((li, i) => {
-        tl.fromTo(li.querySelector('.circ'), { scale: 0 }, { scale: 1, duration: 0.12, ease: 'back.out(2.4)' }, 0.1 + i * 0.22)
-          .fromTo(li.querySelectorAll(':scope > :not(.circ)'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.14, stagger: 0.03, ease: 'power2.out' }, 0.14 + i * 0.22);
+        tl.fromTo(li.querySelector('.bk-timeline__tick'), { scaleY: 0 }, { scaleY: 1, duration: 0.1, ease: 'power2.out' }, 0.1 + i * 0.22)
+          .fromTo(li.querySelectorAll(':scope > :not(.bk-timeline__tick)'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.14, stagger: 0.03, ease: 'power2.out' }, 0.14 + i * 0.22);
       });
     }
 
     const items = [
       '.bk-rules > li', '.bk-rows > li', '.bk-how__grid > li', '.bk-toc__list > li', '.bk-junction__words > li', '.bk-vision__cols > div',
       '.bk-tone__cols > div > h3', '.bk-q:not(.bk-mini .bk-q)', '.bk-vision__lead', '.bk-logo__versions > li', '.bk-wrong__grid > li', '.bk-anatomy__notes > div', '.bk-anatomy__language > *',
-      '.bk-colors__foot > div', '.bk-icons__grid > li', '.bk-table tr', '.bk-scale tbody tr', '.bk-get__label', '.bk-get li', '.bk-again', '.bk-formats__row > li', '.bk-lines__kinds > li > :not(.ln)',
+      '.bk-colors__foot > div', '.bk-icons__grid > li', '.bk-table tr', '.bk-tbl tbody tr', '.bk-numbers__row > *', '.bk-footers > li', '.bk-scale tbody tr', '.bk-get__label', '.bk-get li', '.bk-again', '.bk-formats__row > li', '.bk-lines__kinds > li > :not(.ln)',
       '.bk-circles__kinds > li > :not(.circ)', '.bk-minis > li > :not(.bk-mini)', '.bk-photos__cols h3', '.bk-scrims__places > ul:first-child > li > :not(.bk-scrims__case)',
       '.bk-scrims__person > p', '.bk-social__frames .bk-cap', '.bk-highlights__row > li', '.bk-banner h3', '.bk-banner__text', '.bk-fb__cols h3', '.bk-fb__cols h3 + p',
-      '.bk-sign', '.bk-note', '.bk-grid__sheet > p', '.bk-timeline li > :not(.circ)',
+      '.bk-sign', '.bk-note', '.bk-grid__sheet > p', '.bk-timeline li > :not(.bk-timeline__tick)',
     ].join(',');
     const unroll = ':scope .bk-photo:not(.bk-photo--bleed), :scope .bk-mini, :scope .bk-frame, :scope .bk-scrims__case, :scope .bk-scrims__portrait, :scope .bk-grid__sheet, :scope .bk-format, :scope .bk-banner__avatar';
 
@@ -579,7 +579,7 @@ function motion() {
       }
 
       // Circles on a line land on it one after another (the drawn ones belong to lines/draw.js).
-      arrive(page.querySelectorAll(held ? '.bk-highlights__row .circ' : '.bk-timeline .circ, .bk-highlights__row .circ'), { scale: 0 }, { scale: 1, duration: 0.8, ease: 'back.out(1.8)', clearProps: 'transform' }, 0.1);
+      arrive(page.querySelectorAll(held ? '.bk-highlights__row .circ' : '.bk-highlights__row .circ'), { scale: 0 }, { scale: 1, duration: 0.8, ease: 'back.out(1.8)', clearProps: 'transform' }, 0.1);
 
       // Then the words, each row as it comes.
       const rows = [...page.querySelectorAll(items)].filter((el) => !el.closest('.bk-mini') && !(held && el.closest('.bk-timeline')));

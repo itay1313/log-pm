@@ -334,15 +334,19 @@ function log_bk_chart(): string {
 		. '<ol class="bk-chart__bars">' . $bars . '</ol></div><figcaption>מקור: דוח תנועת הגולשים באתר לוג. ביקורים, לא מבקרים ייחודיים.</figcaption></figure>';
 }
 
-/** The timeline of chapter 12: the line runs edge to edge, a counted circle per month, the last month in orange. */
+/**
+ * The timeline of chapter 12, the book's model of an axis (it follows the junction's, 02): the line edge to edge, the
+ * same tick through it at every month, what is counted over the line and what happened under it. The line is grey up
+ * to the month we are in and orange from there; the dot stands on the line at that month's tick, and nowhere else.
+ */
 function log_bk_timeline(): string {
 	$months = [ [ 'יולי', 6, '6.7', 'פגישת הצעה' ], [ 'אוגוסט', 7, '11.8', 'החווה החקלאית' ], [ 'ספטמבר', 4, '3.9', 'יום צילום' ], [ 'אוקטובר', 5, '1.10', 'מילון המונחים' ] ];
 	$out    = '<div class="bk-timeline"><i class="bk-timeline__line" aria-hidden="true"></i><ol>';
 	foreach ( $months as $i => [ $name, $count, $date, $event ] ) {
 		$out .= sprintf(
-			'<li%s>%s<h3>%s</h3><p><b>%s</b> %s</p></li>',
+			'<li%1$s><p class="bk-timeline__count"><span class="bk-timeline__n">%2$d</span> מועדים</p><h3>%3$s</h3><i class="bk-timeline__tick" aria-hidden="true"></i><p class="bk-timeline__event"><b>%4$s</b>%5$s</p></li>',
 			$i === 3 ? ' class="is-now"' : '',
-			log_circle( 'full', '<span>' . (int) $count . '</span><small>מועדים</small>', [ 'draw' => '' ] ),
+			(int) $count,
 			esc_html( $name ),
 			esc_html( $date ),
 			esc_html( $event )
@@ -351,10 +355,75 @@ function log_bk_timeline(): string {
 	return $out . '</ol></div>';
 }
 
+/**
+ * A Gantt chart in the language: one row per task between thin rules, months as ticks along the top. What is done is
+ * a solid bar, what is planned a dashed outline (the dashed line is only for what doesn't exist yet), and today is one
+ * orange line down the chart with the page's dot where it meets the months.
+ */
+function log_bk_gantt(): string {
+	$months = [ 'יולי', 'אוג', 'ספט', 'אוק', 'נוב', 'דצמ' ];
+	$tasks  = [
+		[ 'איסוף נתונים', 0, 1.6, 'done' ],
+		[ 'מסמך מדיניות', 1.2, 2.8, 'done' ],
+		[ 'שיתוף ציבור', 2.6, 4.4, 'now' ],
+		[ 'הגשה לוועדה', 4.2, 5.6, 'plan' ],
+	];
+	$today = 3.4;
+	$head  = '';
+	foreach ( $months as $i => $m ) {
+		$head .= '<li style="--at:' . $i . '">' . esc_html( $m ) . '</li>';
+	}
+	$rows = '';
+	foreach ( $tasks as [ $name, $from, $to, $state ] ) {
+		$rows .= sprintf( '<li class="is-%1$s"><b>%2$s</b><i style="--from:%3$s;--to:%4$s"></i></li>', esc_attr( $state ), esc_html( $name ), $from, $to );
+	}
+	return '<div class="bk-gantt" style="--n:' . count( $months ) . ';--today:' . $today . '"><ol class="bk-gantt__months" aria-hidden="true">' . $head . '</ol><ol class="bk-gantt__rows">' . $rows . '</ol><i class="bk-gantt__today" aria-hidden="true"></i></div>';
+}
+
+/**
+ * The table, with a designer's hand: column heads large enough to read across the room, one whole row singled out
+ * (a light orange ground and an orange edge at its start), numbers in the figure style set to their last digit, and the
+ * stage drawn with LOG's O: one quarter per stage, the stage reached in orange.
+ */
+function log_bk_table( bool $caption = true ): string {
+	$stages = [ 'תכנון' => 1, 'אישור' => 2, 'הקמה' => 3, 'הושלם' => 4 ];
+	$rows   = [ [ 'רמת השרון', 'תכנון', '240' ], [ 'בת ים', 'הקמה', '1,410' ], [ 'חצור הגלילית', 'הושלם', '120' ], [ 'אילת', 'אישור', '395' ] ];
+	$body   = '';
+	foreach ( $rows as $i => [ $place, $stage, $units ] ) {
+		$body .= sprintf(
+			'<tr%1$s><th scope="row">%2$s</th><td class="bk-tbl__stage">%3$s<span>%4$s</span></td><td class="bk-tbl__n">%5$s</td></tr>',
+			$i === 1 ? ' class="is-key"' : '',
+			esc_html( $place ),
+			log_bk_quarters( $stages[ $stage ], 'is-stage' ), // phpcs:ignore WordPress.Security.EscapeOutput
+			esc_html( $stage ),
+			esc_html( $units )
+		);
+	}
+	return '<table class="bk-tbl"><thead><tr><th scope="col">פרויקט</th><th scope="col">שלב</th><th scope="col" class="bk-tbl__n">יחידות דיור</th></tr></thead><tbody>' . $body . '</tbody></table>'
+		. ( $caption ? '<p class="bk-tbl__src">מקור: נתוני דוגמה. השלב בעיגול: רבע לכל שלב, הכתום הוא השלב שהפרויקט נמצא בו.</p>' : '' );
+}
+
 /** A person in a circle: 'split' (orange and grey quarters) or 'halves' (black only), the photograph inset from the ring. */
 function log_bk_person( string $file, string $kind = 'split' ): string {
 	$url = log_bk_photo_url( $file );
 	return log_circle( $kind, $url ? '<img src="' . esc_url( $url ) . '" alt="" loading="lazy" decoding="async">' : '', [ 'draw' => '' ] );
+}
+
+/**
+ * The footer of a paper slide (07, "פוטר"): the line at 672 from edge to edge, orange as far into the deck as the slide
+ * is; under it LOG's O with the deck's quarter, the slide's number over the total, the deck's name, the logo's mark.
+ */
+function log_bk_slide_foot( int $n, int $of = 24, string $name = 'סיכום פעילות · יולי עד אוקטובר 2026' ): string {
+	$p = $n / $of;
+	return sprintf(
+		'<div class="m-foot" style="--p:%1$s" aria-hidden="true"><span class="m-foot__o">%2$s</span><span class="m-foot__n">%3$02d<small>/ %4$02d</small></span><span class="m-foot__name">%5$s</span><span class="m-mark">%6$s</span></div>',
+		esc_attr( round( $p, 4 ) ),
+		log_bk_quarters( (int) min( 4, ceil( $p * 4 ) ) ), // phpcs:ignore WordPress.Security.EscapeOutput
+		$n,
+		$of,
+		esc_html( $name ),
+		log_logo( [ 'variant' => 'color' ] ) // phpcs:ignore WordPress.Security.EscapeOutput
+	);
 }
 
 /**
@@ -367,9 +436,10 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 	if ( isset( $a['photo'] ) ) {
 		$a['photo'] = $small( $a['photo'] );
 	}
-	$cross = static fn( int $x, int $y ) => sprintf( '<span class="bk-cross" style="--x:%d;--y:%d" aria-hidden="true"><i class="bk-cross__v"></i><i class="bk-cross__h"></i><i class="bk-cross__dot"></i></span>', $x, $y );
+	$cross = static fn( int $x = LOG_BK_CROSS[0], int $y = LOG_BK_CROSS[1] ) => log_bk_cross( $x, $y );
 	$title = static fn( string $t, string $class = '' ) => '<p class="m-title ' . $class . '">' . log_bk_dotted( esc_html( $t ) ) . '</p>';
 	$mark  = '<span class="m-mark">' . log_logo( [ 'variant' => 'color' ] ) . '</span>';
+	$foot  = static fn( int $n ) => log_bk_slide_foot( $n, 24, $a['deck'] ?? 'סיכום פעילות · יולי עד אוקטובר 2026' );
 	$name  = '<p class="m-name"><b>שם פרטי ומשפחה</b><span>תפקיד בלוג</span><i class="ln ln--dot" aria-hidden="true"><i class="ln__dot"></i></i></p>';
 	$three = '<ol class="m-three"><li><i>01</i><b>מחברים.</b></li><li><i>02</i><b>מובילים.</b></li><li><i>03</i><b>מתכננים.</b></li></ol>';
 
@@ -379,46 +449,61 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 		case 'cover':
 		case 'opener':
 			$ground = 'night';
-			$body   = log_bk_photo( $a['photo'] ?? $small( 'aerial-night.jpg' ), '', 'bk-photo--bleed', 'dark' ) . $cross( 139, $type === 'cover' ? 603 : 470 )
+			$body   = log_bk_photo( $a['photo'] ?? $small( 'aerial-night.jpg' ), '', 'bk-photo--bleed', 'dark' ) . $cross()
 				. '<div class="m-body m-body--on-line">' . ( isset( $a['kicker'] ) ? '<p class="m-kicker">' . esc_html( $a['kicker'] ) . '</p>' : '' )
 				. $title( $a['title'] ?? 'אנחנו הצומת', $type === 'cover' ? 'm-title--xl' : '' )
 				. '<p class="m-sub">' . esc_html( $a['sub'] ?? 'הפרויקטים שלכם בשפה שמבינים.' ) . '</p></div>';
 			break;
 		case 'title':
-			$body = '<i class="m-corner" aria-hidden="true"></i><div class="m-body m-body--mid">' . $title( $a['title'] ?? 'סיכום פעילות', 'm-title--xl' ) . '<p class="m-sub">' . esc_html( $a['sub'] ?? 'יולי עד אוקטובר 2026' ) . '</p></div>' . $mark;
+			// The summary opens with what it sums up: the period, and the three numbers the deck will prove.
+			$nums = '';
+			foreach ( [ [ '4', 'חודשים' ], [ '22', 'מועדים' ], [ '3.7', 'פי, ביקורים באתר' ] ] as [ $n, $l ] ) {
+				$nums .= '<li><span>' . esc_html( $n ) . '</span><small>' . esc_html( $l ) . '</small></li>';
+			}
+			$body = '<div class="m-body"><p class="m-kicker">לוג · דוח רבעוני</p>' . $title( $a['title'] ?? 'סיכום פעילות', 'm-title--xl' ) . '<p class="m-period">יולי עד אוקטובר 2026</p></div><ol class="m-nums">' . $nums . '</ol>' . $foot( 1 );
+			break;
+		case 'agenda':
+			// LOG's O as the deck's map: a quarter for each part, the part we are in orange.
+			$rows = '';
+			foreach ( [ [ 'מה עשינו', 'ארבעה חודשים, 22 מועדים' ], [ 'מה למדנו', 'מה עבד, ומה נשנה' ], [ 'מה הלאה', 'שלושה צעדים לרבעון הבא' ], [ 'נספחים', 'נתונים מלאים ומקורות' ] ] as $i => [ $row, $sub ] ) {
+				$rows .= sprintf( '<li%s><i>%02d</i><b>%s</b><span>%s</span></li>', $i === 1 ? ' class="is-here"' : '', $i + 1, esc_html( $row ), esc_html( $sub ) );
+			}
+			$body = '<div class="m-body">' . $title( 'על מה נדבר', 'm-title--s' ) . '</div><div class="m-agenda">' . log_bk_quarters( 2, 'm-agenda__o' ) . '<ol class="m-agenda__list">' . $rows . '</ol></div>' . $foot( 2 );
 			break;
 		case 'person':
-			$body = log_bk_photo( $a['photo'] ?? $small( 'person-2.jpg' ), '', 'm-side' ) . '<div class="m-body m-body--side">' . $title( 'מחברים. מובילים. מתכננים', 'm-title--s' ) . $three . '</div>' . $mark;
+			$body = log_bk_photo( $a['photo'] ?? $small( 'person-2.jpg' ), '', 'm-side m-side--cut' ) . '<div class="m-body m-body--side">' . $title( 'מחברים. מובילים. מתכננים', 'm-title--s' ) . $three . '</div>' . $foot( 6 );
 			break;
 		case 'quote':
-			$body = log_bk_photo( $a['photo'] ?? $small( 'person-1.jpg' ), '', 'm-side m-side--end' ) . '<div class="m-body m-body--quote"><p class="m-quote">"תוכנית טובה מתחילה בלהקשיב."</p>' . $name . '</div>';
+			// The quote is the slide's star: the book's quote style, large, beside a big photograph cut by the O's quarter.
+			$body = log_bk_photo( $a['photo'] ?? $small( 'person-1.jpg' ), '', 'm-side m-side--end m-side--cut' ) . '<div class="m-body m-body--quote">'
+				. log_bk_quote( 'תוכנית טובה מתחילה בלהקשיב.', '', '', 'm-q' ) . $name . '</div>';
 			break;
 		case 'team':
 			$people = '';
 			foreach ( [ 'person-3.jpg', 'person-5.jpg', 'person-6.jpg', 'person-4.jpg' ] as $file ) {
 				$people .= '<li>' . log_bk_person( $file ) . '<b>שם פרטי ומשפחה</b><span>תפקיד בלוג</span></li>';
 			}
-			$body = '<div class="m-body">' . $title( 'הצוות שמאחורי הפרויקטים', 'm-title--s' ) . '</div><ul class="m-team">' . $people . '</ul>' . $mark;
+			$body = '<div class="m-body">' . $title( 'הצוות שמאחורי הפרויקטים', 'm-title--s' ) . '</div><ul class="m-team">' . $people . '</ul>' . $foot( 8 );
 			break;
 		case 'chart':
-			$body = '<div class="m-body">' . $title( 'פי 3.7 ביקורים בחודש', 'm-title--s' ) . '</div>' . log_bk_chart() . $mark;
+			$body = '<div class="m-body">' . $title( 'פי 3.7 ביקורים בחודש', 'm-title--s' ) . '</div>' . log_bk_chart() . $foot( 11 );
 			break;
 		case 'timeline':
-			$body = '<div class="m-body">' . $title( 'ציר הזמן של הפעילות', 'm-title--s' ) . '</div>' . log_bk_timeline() . $mark;
+			$body = '<div class="m-body">' . $title( 'ציר הזמן של הפעילות', 'm-title--s' ) . '</div>' . log_bk_timeline() . $foot( 12 );
+			break;
+		case 'gantt':
+			$body = '<div class="m-body">' . $title( 'לוח זמנים לרבעון', 'm-title--s' ) . '</div>' . log_bk_gantt() . $foot( 18 );
 			break;
 		case 'toc':
+			// The same rows as the table beside it: the same top, the same height, the same rules.
 			$rows = '';
 			foreach ( [ [ 'מה עשינו', 3 ], [ 'מה למדנו', 7 ], [ 'מה הלאה', 12 ], [ 'נספחים', 15 ] ] as $i => [ $row, $page ] ) {
-				$rows .= sprintf( '<li><i>%02d</i><b>%s</b><span>%d</span></li>', $i + 1, esc_html( $row ), $page );
+				$rows .= sprintf( '<tr><th scope="row"><i>%02d</i>%s</th><td class="bk-tbl__n">%02d</td></tr>', $i + 1, esc_html( $row ), $page );
 			}
-			$body = '<div class="m-body">' . $title( 'תוכן', 'm-title--s' ) . '</div><ol class="m-list">' . $rows . '</ol>' . $mark;
+			$body = '<div class="m-body">' . $title( 'תוכן', 'm-title--s' ) . '</div><table class="bk-tbl bk-tbl--toc"><thead><tr><th scope="col">חלק</th><th scope="col" class="bk-tbl__n">עמוד</th></tr></thead><tbody>' . $rows . '</tbody></table>' . $foot( 2 );
 			break;
 		case 'table':
-			$rows = '';
-			foreach ( [ [ 'רמת השרון', 'תכנון', '240' ], [ 'בת ים', 'הקמה', '410' ], [ 'חצור', 'הושלם', '120' ], [ 'אילת', 'תכנון', '95' ] ] as $i => $r ) {
-				$rows .= '<tr' . ( $i === 1 ? ' class="is-key"' : '' ) . '><th scope="row">' . esc_html( $r[0] ) . '</th><td>' . esc_html( $r[1] ) . '</td><td>' . esc_html( $r[2] ) . '</td></tr>';
-			}
-			$body = '<div class="m-body">' . $title( 'טבלה', 'm-title--s' ) . '</div><table class="m-table"><thead><tr><th scope="col">פרויקט</th><th scope="col">שלב</th><th scope="col">יחידות</th></tr></thead><tbody>' . $rows . '</tbody></table><p class="m-source">מקור: נתוני דוגמה</p>' . $mark;
+			$body = '<div class="m-body">' . $title( 'הפרויקטים ברבעון', 'm-title--s' ) . '</div>' . log_bk_table( false ) . $foot( 14 );
 			break;
 		case 'list':
 			$ground = 'night';
@@ -426,7 +511,7 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 			foreach ( [ 'מאשרים כיוון', 'סוגרים קווים, אייקונים וגוון האספלט', 'מעצבים את האתר והפוסטים' ] as $i => $row ) {
 				$rows .= sprintf( '<li><i>%02d</i><span>%s</span></li>', $i + 1, esc_html( $row ) );
 			}
-			$body = log_bk_photo( $small( 'night-city.jpg' ), '', 'bk-photo--bleed', 'dark' ) . $cross( 139, 603 ) . '<div class="m-body m-body--list">' . $title( 'מה הלאה', 'm-title--xl' ) . '<ol class="m-next">' . $rows . '</ol></div>';
+			$body = log_bk_photo( $small( 'night-city.jpg' ), '', 'bk-photo--bleed', 'dark' ) . $cross() . '<div class="m-body m-body--list">' . $title( 'מה הלאה', 'm-title--xl' ) . '<ol class="m-next">' . $rows . '</ol></div>';
 			break;
 		case 'post-person':
 			$format = 'post';
@@ -435,21 +520,34 @@ function log_bk_mini( string $type, float $scale = 0.3, array $a = [] ): string 
 		case 'post-place':
 			$format = 'post';
 			$ground = 'night';
-			$body   = log_bk_photo( $small( 'aerial.jpg' ), '', 'bk-photo--bleed', 'mid' ) . $cross( 400, 760 ) . '<div class="m-body m-body--post">' . $title( 'אנחנו הצומת' ) . '<p class="m-sub">מחברים. מובילים. מתכננים.</p></div>';
+			$body   = log_bk_photo( $small( 'aerial.jpg' ), '', 'bk-photo--bleed', 'mid' ) . $cross( 160, 1040 ) . '<div class="m-body m-body--post">' . $title( 'אנחנו הצומת' ) . '<p class="m-sub">מחברים. מובילים. מתכננים.</p></div>';
 			break;
 		case 'story':
+			// Text in the middle third: the top and the bottom of a story belong to the app.
 			$format = 'story';
 			$ground = 'night';
-			$body   = log_bk_photo( $small( 'night-city.jpg' ), '', 'bk-photo--bleed', 'dark' ) . $cross( 160, 1180 ) . '<div class="m-body m-body--story">' . $title( 'אנחנו הצומת' ) . '</div>';
+			$body   = log_bk_photo( $small( 'night-city.jpg' ), '', 'bk-photo--bleed', 'dark' ) . $cross( 160, 1180 ) . '<div class="m-body m-body--story"><p class="m-kicker">מה בהמשך</p>' . $title( 'אנחנו הצומת' ) . '<p class="m-sub">מחברים. מובילים. מתכננים.</p></div>';
 			break;
 		case 'banner':
+			// The banner is drawn, not photographed: the city in lines from the end side, the words at the start, one line
+			// under them that ends in the dot. Nothing in the quarter where LinkedIn sets the page's logo.
 			$format = 'banner';
 			$ground = 'night';
-			$body   = log_bk_photo( $small( 'aerial-night.jpg' ), '', 'bk-photo--bleed', 'dark' ) . $cross( 396, 250 ) . '<div class="m-body m-body--banner"><p class="m-kicker">מחברים. מובילים. מתכננים.</p>' . $title( 'אנחנו הצומת', 'm-title--xl' ) . '<p class="m-sub">הפרויקטים שלכם בשפה שמבינים.</p></div>';
+			$body   = log_city( [ 'w' => 1584, 'h' => 396, 'seed' => 23, 'cols' => 22, 'rows' => 12, 'scale' => 0.62, 'theta' => 36, 'cx' => 0.3, 'cy' => 0.56, 'plan' => [ [ 9, 4 ], [ 13, 4 ], [ 13, 7 ], [ 9, 7 ] ], 'ghosts' => true, 'dims' => false, 'area' => false, 'class' => 'm-city' ] )
+				. '<div class="m-body m-body--banner">' . $title( 'אנחנו הצומת', 'm-title--xl' ) . '<i class="ln ln--dot" aria-hidden="true"><i class="ln__dot"></i></i><p class="m-sub">תכנון עירוני וניהול פרויקטים, מהשכונה ועד המדינה.</p></div>';
 			break;
 		case 'facebook':
 			$format = 'facebook';
-			$body   = log_bk_photo( $small( 'team.jpg' ), '', 'm-side m-side--wide' ) . '<div class="m-body m-body--fb">' . $title( 'אנחנו הצומת', 'm-title--s' ) . '<i class="ln ln--dot" aria-hidden="true"><i class="ln__dot"></i></i><p class="m-sub">הפרויקטים שלכם בשפה שמבינים.</p></div>' . $mark;
+			$body   = log_bk_photo( $small( 'team.jpg' ), '', 'm-side m-side--wide' ) . '<div class="m-body m-body--fb">' . $title( 'אנחנו הצומת', 'm-title--s' ) . '<p class="m-sub">הפרויקטים שלכם בשפה שמבינים.</p></div><i class="ln ln--dot m-fb-line" aria-hidden="true"><i class="ln__dot"></i></i>' . $mark;
+			break;
+		case 'letter':
+			// LOG's letterhead, A4: the mark at the top, the letter, and the footer: the same line as a slide's, with the
+			// company's details under it instead of a page number.
+			$format = 'letter';
+			$body   = '<span class="m-mark m-mark--top">' . log_logo( [ 'variant' => 'color', 'tagline' => true ] ) . '</span>'
+				. '<div class="m-letter"><p class="m-letter__date">6 בדצמבר 2026</p><p><b>לכבוד</b><br>מהנדסת העיר</p><p class="m-letter__re"><b>הנדון: מועד הדיון בוועדה המקומית</b></p>'
+				. '<p>בהמשך לפגישה מיום 1.12, מצורף לוח הזמנים המעודכן להגשת התכנית. הדיון נקבע ל־14.1.2027, וכל המסמכים יוגשו עד 31.12.</p><p>נשמח לעמוד לרשותך בכל שאלה.</p><p class="m-letter__sign"><b>שם פרטי ומשפחה</b><br>מנהל.ת פרויקט, לוג</p></div>'
+				. '<div class="m-foot m-foot--letter" style="--p:.18"><span>לוג - ניהול פרוייקטים בע"מ</span><span>רח\' הארבעה 18 א\', תל אביב-יפו</span><span dir="ltr">03-5121551</span><span dir="ltr">info@log-pm.co.il</span><span dir="ltr">log-pm.co.il</span></div>';
 			break;
 		default:
 			$body = '';
