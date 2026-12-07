@@ -27,7 +27,8 @@ html.drive-on .drive-country a { pointer-events: auto; }
  * crosses the window: the motto stands heavy on it, the chapter's number is drawn huge in outline behind it, rising
  * from under the line, and a second line cuts through, the dot where they meet. The line is grey from the start side
  * and turns orange at the crossing: under the orange stand LOG's figures, under the grey the text, one paragraph at
- * a time (drive.js lights a sentence of the motto with each, and draws the lines, the number and the dot in).
+ * a time. The motto reads the same way: one sentence stands on the line, large, and the others are under it, out of
+ * sight (drive.js swaps them with the paragraphs, and draws the lines, the number and the dot in).
  */
 html.drive-on .drive-country__inner {
   --g: clamp(2rem, 5vw, 5rem);                                         /* between the text and the figures */
@@ -50,6 +51,10 @@ html.drive-on .drive-country .section__title {
   text-shadow: 0 2px 40px color-mix(in srgb, var(--night-deep) 60%, transparent);
 }
 html.drive-on .drive-country .section__title .period--dot { transform-origin: 50% 50%; }
+/* One sentence at a time: they share one place on the line, and the top's overflow hides the ones under it. Alone,
+   a sentence has the room to stand larger than the three did together. */
+html.drive-on .drive-country.is-beats .section__title { display: grid; max-width: 11ch; font-size: clamp(3.5rem, 8.6vw, 7.75rem); }
+html.drive-on .drive-country .motto-beat { grid-area: 1 / 1; align-self: end; will-change: transform; }
 /* Under the line: the text on the start side, the figures on the end side. */
 html.drive-on .sheet-band { position: relative; grid-template-columns: minmax(0, 1fr) var(--fig-w); column-gap: var(--g); align-items: start; padding: 1.6rem 0 clamp(28px, 6vh, 64px); }
 html.drive-on .sheet-cross { display: block; position: absolute; inset: 0; pointer-events: none; }
@@ -101,6 +106,10 @@ html.drive-on .drive-country__inner::before {
   html.drive-on .drive-country__inner { --fig-w: 38vw; }
   html.drive-on .sheet-n { font-size: 50vw; left: -1vw; }
   html.drive-on .drive-country .section__title { font-size: clamp(2.75rem, 12.5vw, 4rem); }
+  /* The one sentence takes most of a narrow window's width, so the outline number would run behind its letters:
+     it stays home, and the night under the legend reaches up past the sentence. */
+  html.drive-on .drive-country.is-beats .section__title { font-size: clamp(3rem, 16.5vw, 6.5rem); }
+  html.drive-on .drive-country.is-beats .sheet-n { display: none; }
   html.drive-on .sheet-band { grid-template-columns: minmax(0, 1fr); row-gap: 1.1rem; padding: 1.1rem 0 calc(58px + 1rem + env(safe-area-inset-bottom)); } /* clear of the lane bar */
   html.drive-on .sheet-cross__h { --x: 38vw; }
   html.drive-on .sheet-cross__v, html.drive-on .sheet-cross__dot { display: none; }
@@ -110,7 +119,7 @@ html.drive-on .drive-country__inner::before {
   html.drive-on .drive-figures dd { font-size: var(--fs-h2); }
   html.drive-on .drive-country__inner::before {
     background:
-      linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 94%, transparent) 0%, color-mix(in srgb, var(--night-deep) 88%, transparent) 40%, color-mix(in srgb, var(--night-deep) 40%, transparent) 56%, transparent 70%) top / 100% 50% no-repeat,
+      linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 94%, transparent) 0%, color-mix(in srgb, var(--night-deep) 90%, transparent) 44%, color-mix(in srgb, var(--night-deep) 74%, transparent) 58%, transparent 76%) top / 100% 50% no-repeat,
       linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 60%, transparent) 0%, transparent 18%) top / 100% 50% no-repeat,
       linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 92%, transparent) 0%, transparent 70%) bottom / 100% 50% no-repeat;
   }
