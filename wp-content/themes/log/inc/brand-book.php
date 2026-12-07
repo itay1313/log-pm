@@ -268,10 +268,9 @@ function log_bk_rules( array $rules, string $class = '' ): void {
  */
 function log_bk_quote( string $text, string $label = '', string $who = '', string $class = '' ): string {
 	return sprintf(
-		'<blockquote class="bk-q %1$s"><svg class="bk-q__mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M%2$s A46 46 0 0 1 %3$s"/></svg>%4$s<p class="bk-q__text">%5$s</p>%6$s</blockquote>',
+		'<blockquote class="bk-q %1$s">%2$s%3$s<p class="bk-q__text">%4$s</p>%5$s</blockquote>',
 		esc_attr( $class ),
-		sprintf( '%.3f %.3f', 50 + 46 * sin( deg2rad( 11 ) ), 50 - 46 * cos( deg2rad( 11 ) ) ),
-		sprintf( '%.3f %.3f', 50 + 46 * sin( deg2rad( 79 ) ), 50 - 46 * cos( deg2rad( 79 ) ) ),
+		log_o_quarter( 'bk-q__mark' ),
 		$label !== '' ? '<p class="bk-kicker bk-kicker--works">' . esc_html( $label ) . '</p>' : '',
 		esc_html( $text ),
 		$who !== '' ? '<footer>' . wp_kses( $who, [ 'b' => [] ] ) . '</footer>' : ''

@@ -53,6 +53,15 @@ function log_line( string $kind = 'solid', array $o = [] ): string {
 	);
 }
 
+/**
+ * The first quarter of LOG's O, as an open arc: the mark that opens a quote, in the book and on the site. Drawn in a
+ * 100 box with the logo's gaps (11 degrees each side); the stroke and its colour come from $class in the CSS.
+ */
+function log_o_quarter( string $class ): string {
+	$at = static fn( float $deg ): string => sprintf( '%.3f %.3f', 50 + 46 * sin( deg2rad( $deg ) ), 50 - 46 * cos( deg2rad( $deg ) ) );
+	return sprintf( '<svg class="%s" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M%s A46 46 0 0 1 %s"/></svg>', esc_attr( $class ), $at( 11 ), $at( 79 ) );
+}
+
 /** The dot on its own: 12px, filled, orange (or white on a dark photo, with $class "dot--white"). No ring, ever. */
 function log_dot( string $class = '' ): string {
 	return '<i class="' . esc_attr( trim( 'dot ' . $class ) ) . '" aria-hidden="true"></i>';
