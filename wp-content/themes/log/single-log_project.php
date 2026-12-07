@@ -86,8 +86,10 @@ while ( have_posts() ) : the_post();
 		<div class="container project__layout<?php echo $short ? ' project__layout--short' : ''; ?>">
 			<div class="project__story">
 				<?php if ( $quote = log_field( 'quote', $pid ) ) : ?>
-					<blockquote class="pull-quote"><p><?php echo esc_html( $quote ); ?></p>
-						<?php if ( $by = log_field( 'quote_by', $pid ) ) : ?><cite><?php echo esc_html( $by ); ?></cite><?php endif; ?>
+					<?php // The book's quote (chapter 02): the O's first quarter opens it, the words large in Rubik Light with no quotation marks of the font, whose words they are on a thin line that ends in the dot. ?>
+					<blockquote class="pull-quote"><?php echo log_o_quarter( 'pull-quote__mark' ); // phpcs:ignore WordPress.Security.EscapeOutput -- fixed markup ?>
+						<p><?php echo esc_html( (string) preg_replace( '/^[\s"\'\x{05F3}\x{05F4}\x{201C}\x{201D}\x{201E}]+|[\s"\'\x{05F3}\x{05F4}\x{201C}\x{201D}\x{201E}]+$/u', '', $quote ) ); ?></p>
+						<?php if ( $by = log_field( 'quote_by', $pid ) ) : ?><footer><?php echo log_line( 'dot' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><cite><?php echo esc_html( $by ); ?></cite></footer><?php endif; ?>
 					</blockquote>
 				<?php endif; ?>
 
@@ -103,9 +105,19 @@ while ( have_posts() ) : the_post();
 				<?php if ( $ms = log_field( 'milestones', $pid ) ) : ?>
 					<section class="milestones">
 						<h2>אבני דרך</h2>
+						<?php
+						// Where the project is: the last milestone that has happened. The book's axis (chapter 12): one tick per
+						// milestone, the dot only there, and the line dashed on to what is still a plan.
+						$now = -1;
+						foreach ( $ms as $i => $m ) {
+							if ( empty( $m['pending'] ) ) {
+								$now = $i;
+							}
+						}
+						?>
 						<ol class="timeline">
-							<?php foreach ( $ms as $m ) : ?>
-								<li class="<?php echo ! empty( $m['pending'] ) ? 'is-pending' : ''; ?>"><span class="timeline__year"><?php echo esc_html( $m['year'] ); ?></span> <?php echo esc_html( $m['event'] ); ?><?php if ( ! empty( $m['pending'] ) ) : ?> <span class="timeline__later">בהמשך</span><?php endif; ?></li>
+							<?php foreach ( $ms as $i => $m ) : ?>
+								<li class="<?php echo esc_attr( ! empty( $m['pending'] ) ? 'is-pending' : ( $i === $now ? 'is-now' : 'is-done' ) ); ?>"<?php echo $i === $now ? ' aria-current="step"' : ''; ?>><span class="timeline__year"><?php echo esc_html( $m['year'] ); ?></span> <?php echo esc_html( $m['event'] ); ?><?php if ( ! empty( $m['pending'] ) ) : ?> <span class="timeline__later">בהמשך</span><?php endif; ?></li>
 							<?php endforeach; ?>
 						</ol>
 					</section>

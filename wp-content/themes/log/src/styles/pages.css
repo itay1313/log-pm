@@ -342,9 +342,15 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .story-block p { font-size: var(--fs-lead); line-height: var(--lh-prose); }
 .story-block ul li, .prose ul li { position: relative; padding-inline-start: 1.4em; margin-bottom: .4em; }
 .story-block ul li::before, .prose ul li::before { content: ''; position: absolute; inset-inline-start: 0; top: .7em; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
-.pull-quote { margin: 0 0 3.5rem; padding: 1.75rem 0 0; border-top: var(--line-w) solid var(--ink); font: var(--fw-subhead) var(--fs-h4)/1.25 var(--font-display); letter-spacing: var(--track-title); }
-.pull-quote p { margin: 0; }
-.pull-quote cite { display: block; font: var(--fw-regular) var(--fs-base) var(--font-text); letter-spacing: 0; color: var(--slate); font-style: normal; margin-top: 1rem; }
+/* The book's quote (chapter 02): LOG's O lends its first quarter, in orange, to open it; the words in Rubik Light,
+   large, with no quotation marks of the font; whose words they are under a thin line that ends in the dot. */
+.pull-quote { --qm: 4.5rem; position: relative; margin: 0 0 3.5rem; padding-top: calc(var(--qm) * .3); padding-inline-start: calc(var(--qm) * .62); }
+.pull-quote__mark { position: absolute; top: 0; inset-inline-start: 0; width: var(--qm); height: var(--qm); overflow: visible; fill: none; stroke: var(--works); stroke-width: calc(var(--line-w) * 4 / 3); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.pull-quote__mark path { vector-effect: non-scaling-stroke; }
+.pull-quote p { margin: 0; font: 300 clamp(1.6rem, 1.05rem + 1.5vw, 2.35rem)/1.22 var(--font-headline); letter-spacing: -0.01em; color: var(--ink); text-wrap: pretty; }
+.pull-quote footer { display: grid; gap: .8rem; margin-top: 1.5rem; }
+.pull-quote cite { font: var(--fw-medium) var(--fs-base)/1.4 var(--font-display); font-style: normal; color: var(--ink); }
+@media (max-width: 560px) { .pull-quote { --qm: 3.25rem; } }
 .facts { display: grid; gap: 0; border-top: var(--line-w) solid var(--ink); }
 .facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .85rem 0; border-bottom: var(--rule-w) solid var(--rule-soft); }
 .facts dt { font: var(--type-label); color: var(--slate); }
@@ -354,14 +360,19 @@ label.filters__group { display: grid; gap: .4rem; font: var(--type-label); color
 .partners { margin-top: .5rem; }
 .partners li { padding: .6rem 0; border-bottom: var(--rule-w) solid var(--rule-soft); font: var(--type-legend); }
 .partners li span { color: var(--slate); font: var(--fw-regular) var(--fs-base) var(--font-text); }
-.timeline { position: relative; margin-inline-start: .3rem; }
-.timeline::before { content: ''; position: absolute; inset-block: .4rem; inset-inline-start: calc(6px - var(--line-w) / 2); width: var(--line-w); background: var(--rule); }
-.timeline li { position: relative; padding: .6rem 1.75rem .6rem 0; padding-inline-start: 1.75rem; }
-/* Each milestone is a dot on the line, as in a chart, where every dot is data: orange once it has happened, grey before. */
-.timeline li::before { content: ''; position: absolute; inset-inline-start: 0; top: 1.05rem; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--works); outline: 4px solid var(--paper); } /* the paper around it cuts the line; it is not a ring */
+/* Milestones on the book's axis (chapter 12), standing up: the same tick through the line at every milestone, the dot
+   only at the one the project has reached (.is-now), the line grey up to there and dashed orange on to what is still
+   a plan. Each milestone draws the line from its tick down to the next one's. */
+.timeline { --tl-x: 6px; --tl-y: calc(.6rem + .68em); position: relative; margin-inline-start: .3rem; }
+.timeline li { position: relative; padding: .6rem 0; padding-inline-start: 1.75rem; }
+.timeline li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: calc(var(--tl-x) - var(--line-w) / 2); top: var(--tl-y); width: var(--line-w); height: 100%; background: var(--rule); }
+.timeline li:has(+ .is-pending)::before { background: repeating-linear-gradient(to bottom, var(--works) 0 var(--dash), transparent 0 calc(var(--dash) + var(--dash-gap))); }
+.timeline li::after { content: ''; position: absolute; inset-inline-start: calc(var(--tl-x) - 6px); top: calc(var(--tl-y) - var(--line-w) / 2); width: 12px; height: var(--line-w); background: var(--slate); }
+.timeline li.is-now::after { inset-inline-start: calc(var(--tl-x) - var(--dot) * .7); top: calc(var(--tl-y) - var(--dot) * .7); width: calc(var(--dot) * 1.4); height: calc(var(--dot) * 1.4); border-radius: 50%; background: var(--works); }
 .timeline li.is-pending { color: var(--slate); }
-.timeline li.is-pending::before { background: var(--rule); }
-.timeline__year { font-family: var(--font-display); font-weight: var(--fw-medium); margin-inline-end: .75rem; font-variant-numeric: tabular-nums; }
+.timeline__year { margin-inline-end: .75rem; font: var(--fw-light) 1.3em/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; color: var(--ink); }
+.timeline .is-now .timeline__year { color: var(--works-deep); }
+.timeline .is-pending .timeline__year { color: var(--slate); }
 .timeline__later { font-size: var(--fs-small); color: var(--slate); margin-inline-start: .5rem; }
 .gallery__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
 .gallery__grid figure { margin: 0; cursor: zoom-in; }
