@@ -62,6 +62,21 @@ function log_o_quarter( string $class ): string {
 	return sprintf( '<svg class="%s" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M%s A46 46 0 0 1 %s"/></svg>', esc_attr( $class ), $at( 11 ), $at( 79 ) );
 }
 
+/**
+ * LOG's O as an instrument (book, 05): its four quarters, cut where the logo cuts them. $on is the quarter that is
+ * "here" (1 to 4, clockwise from the top right, the logo's first orange quarter), class is-on; those before it are
+ * is-done. 0: none is on yet. The book's folio and the home page's chapters both use it; colours are in their CSS.
+ */
+function log_o_quarters( int $on, string $class ): string {
+	$pt   = static fn( float $deg ) => sprintf( '%.3f %.3f', 50 + 46 * sin( deg2rad( $deg ) ), 50 - 46 * cos( deg2rad( $deg ) ) );
+	$arcs = '';
+	foreach ( [ 0, 90, 180, 270 ] as $i => $from ) {
+		$state = $on === 0 ? '' : ( $i + 1 < $on ? ' is-done' : ( $i + 1 === $on ? ' is-on' : '' ) );
+		$arcs .= sprintf( '<path class="q%s" d="M%s A46 46 0 0 1 %s"/>', $state, $pt( $from + 11 ), $pt( $from + 79 ) );
+	}
+	return sprintf( '<svg class="%s" viewBox="0 0 100 100" data-quarter="%d" aria-hidden="true" focusable="false">%s</svg>', esc_attr( $class ), $on, $arcs );
+}
+
 /** The dot on its own: 12px, filled, orange (or white on a dark photo, with $class "dot--white"). No ring, ever. */
 function log_dot( string $class = '' ): string {
 	return '<i class="' . esc_attr( trim( 'dot ' . $class ) ) . '" aria-hidden="true"></i>';

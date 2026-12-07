@@ -97,7 +97,14 @@ echo log_roundabout( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput -
 // where they meet. The line is grey from the start side and turns orange at the crossing, over LOG's figures.
 // $chapters: how many numbered chapters the drive has (the practice areas only when there are any).
 $chapters = 3 + ( $has_domains ? 1 : 0 );
-$chapter  = static fn( int $n ) => sprintf( '<p class="chapter-n" aria-hidden="true"><b>%02d</b> / %02d</p>', $n, $chapters );
+// Beside the number, LOG's O as the book's folio uses it: the quarter nearest this chapter's share of the drive is
+// orange, the ones before it in the line (four chapters: one quarter each; three: the first, the third, the fourth).
+$chapter  = static fn( int $n ) => sprintf(
+	'<p class="chapter-n" aria-hidden="true"><span><b>%02d</b> / %02d</span>%s</p>',
+	$n,
+	$chapters,
+	log_o_quarters( max( 1, (int) round( $n * 4 / $chapters ) ), 'o-quarters' ) // phpcs:ignore WordPress.Security.EscapeOutput -- built in log_o_quarters()
+);
 ?>
 <section class="section section--who section--night drive-country" data-section="who" aria-labelledby="who-title">
 	<div class="drive-country__inner container">
