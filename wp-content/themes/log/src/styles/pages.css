@@ -125,8 +125,15 @@ body.page-template-page-control {
 .sheet-n, .sheet-cross { display: none; }
 .sheet-band { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(2.5rem, 8vw, 9rem); align-items: center; }
 /* The chapter's place in the drive, as the book writes it over a chapter: the number in orange, of how many. */
-.chapter-n { display: block; margin: 0 0 .9rem; font: var(--fw-medium) var(--fs-small)/1 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--slate); direction: ltr; text-align: right; }
-.chapter-n:dir(ltr) { text-align: left; }
+.chapter-n { display: flex; align-items: center; justify-content: flex-end; gap: .65em; margin: 0 0 .9rem; font: var(--fw-medium) var(--fs-small)/1 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--slate); direction: ltr; }
+.chapter-n:dir(ltr) { justify-content: flex-start; }
+.chapter-n:dir(ltr) .o-quarters { order: -1; }
+/* LOG's O beside it, at the start side, as on the book's folio: the chapter's quarter orange, the ones before it in
+   the text's grey, the ones still ahead in the rule. */
+.o-quarters { display: block; flex: none; width: 1.25em; height: 1.25em; overflow: visible; fill: none; }
+.o-quarters .q { stroke: var(--rule); stroke-width: calc(var(--line-w) * 4 / 3); vector-effect: non-scaling-stroke; }
+.o-quarters .q.is-done { stroke: var(--slate); }
+.o-quarters .q.is-on { stroke: var(--works); }
 .chapter-n b { font-weight: var(--fw-bold); color: var(--works-deep); } /* a night world swaps it to the bright orange */
 @media (max-width: 900px) { .sheet-band { grid-template-columns: 1fr; row-gap: 3rem; } }
 

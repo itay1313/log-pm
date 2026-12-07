@@ -169,13 +169,7 @@ function log_bk_close( bool $folio = true ): void {
  * is how the folio starts until main.js says which quarter the page is in (data-quarter on the svg).
  */
 function log_bk_quarters( int $on = 0, string $class = '' ): string {
-	$pt   = static fn( float $deg ) => sprintf( '%.3f %.3f', 50 + 46 * sin( deg2rad( $deg ) ), 50 - 46 * cos( deg2rad( $deg ) ) );
-	$arcs = '';
-	foreach ( [ 0, 90, 180, 270 ] as $i => $from ) {
-		$state = $on === 0 ? '' : ( $i + 1 < $on ? ' is-done' : ( $i + 1 === $on ? ' is-on' : '' ) );
-		$arcs .= sprintf( '<path class="q%s" d="M%s A46 46 0 0 1 %s"/>', $state, $pt( $from + 11 ), $pt( $from + 79 ) );
-	}
-	return sprintf( '<svg class="bk-quarters %s" viewBox="0 0 100 100" data-quarter="%d" focusable="false">%s</svg>', esc_attr( $class ), $on, $arcs );
+	return log_o_quarters( $on, trim( 'bk-quarters ' . $class ) );
 }
 
 /**
