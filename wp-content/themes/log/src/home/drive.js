@@ -6,7 +6,7 @@
  *
  * Chapter 1, the whole country: the camera rises from Gush Dan to all of Israel seen from over the sea,
  * every project lights up as a beacon rippling out from where the camera stood, the figures count with them,
- * and the legend reads in beats: the headline lights a sentence at a time, each with its own paragraph.
+ * and the legend reads in beats: one sentence of the headline at a time, alone on the line, with its own paragraph.
  *
  * Chapter 2, the build: the camera dives into one real plan and LOG's four steps happen on it. The boundary
  * draws itself as a dashed works line with the grid reference running; the site fills and dimension lines
@@ -99,10 +99,11 @@ export function initDrive(hero, scene, points, features) {
   const home = scene.homeView();
   scene.setBeacons(points, home.tx, home.tz);
 
-  // The legend reads in beats. Each paragraph has the place to itself for a beat; the headline is split into its
-  // sentences ("מתכננים." "מחברים." "מובילים.") and lights one with each paragraph when the counts match, or all at
-  // once with the first when they don't. Waiting sentences are dim, never hidden; paragraphs fade by opacity only,
-  // so a screen reader still has all of them.
+  // The legend reads in beats, and each beat has the reader's whole attention: one sentence of the headline
+  // ("מתכננים." "מחברים." "מובילים.") stands alone on the line, large, over its own paragraph. The sentences that
+  // wait and the ones already read are out of sight under the line, never dimmed beside the one being read. That
+  // needs a sentence for every paragraph; when the counts don't match, the whole headline stands with all of them.
+  // Sentences and paragraphs leave by opacity only, so a screen reader still has all of them.
   const paras = [...prose.querySelectorAll('p')];
   const beats = Math.max(1, paras.length);
   const words = SplitText.create(title, { type: 'words' }).words.filter((w) => !w.closest('.shield') && !w.closest('.period'));
@@ -112,15 +113,34 @@ export function initDrive(hero, scene, points, features) {
     if (open && !open.done) open.words.push(w); else sentences.push({ words: [w], done: false });
     if (/[.!?]$/.test(w.textContent.trim())) sentences.at(-1).done = true;
   }
-  const paired = sentences.length === beats && beats > 1;
-  const groups = paired ? sentences.map((x) => x.words) : [words];
   const beatAt = (i) => lerp(AT.beats[0], AT.beats[1], i / beats);
-  const dim = 0.34;
+  // One slot per sentence, all in the same place on the line (drive.css). A sentence alone on screen is a headline
+  // of its own, so each closes on the orange period, as the last one already does.
+  const slots = sentences.length === beats && beats > 1 ? sentences.map(({ words: own }) => {
+    const top = (n) => (n.parentNode === title ? n : top(n.parentNode));
+    const nodes = [...new Set(own.map(top))];
+    const slot = document.createElement('span');
+    slot.className = 'motto-beat';
+    nodes[0].before(slot);
+    slot.append(...nodes);
+    const last = own.at(-1);
+    if (!slot.querySelector('.period--dot') && last.childElementCount === 0 && /\.$/.test(last.textContent.trim())) {
+      last.textContent = last.textContent.trim().slice(0, -1);
+      const period = document.createElement('span');
+      period.className = 'period period--dot';
+      period.textContent = '.';
+      last.append(period);
+    }
+    return slot;
+  }) : null;
+  if (slots) chapter.classList.add('is-beats');
   // The opener's pieces (front-page.php, drive.css).
   const sheet = {
     h: chapter.querySelector('.sheet-cross__h'), v: chapter.querySelector('.sheet-cross__v'), dot: chapter.querySelector('.sheet-cross__dot'),
-    n: chapter.querySelector('.sheet-n'), period: title.querySelector('.period--dot'),
+    n: chapter.querySelector('.sheet-n'), periods: [...title.querySelectorAll('.period--dot')],
   };
+  // The map's city names step out from under the legend while it reads (map3d.js fades the ones under it).
+  const mapLabels = hero.querySelector('.hero-labels');
 
   const build = buildChapter(drive.querySelector('.drive-build'), scene, features, hero);
 
@@ -189,7 +209,7 @@ export function initDrive(hero, scene, points, features) {
     read(p1);
   }
 
-  /** The beats at chapter progress p: one paragraph on screen, and the headline lit as far as the reader has come. */
+  /** The beats at chapter progress p: one paragraph on screen, and over it the one sentence of the headline it belongs to. */
   function read(p) {
     paras.forEach((el, i) => {
       const a = beatAt(i), b = beatAt(i + 1);
@@ -198,15 +218,24 @@ export function initDrive(hero, scene, points, features) {
       put(el, 'opacity', (inn * (1 - out)).toFixed(3));
       put(el, 'transform', `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`);
     });
-    // The motto arrives with the sheet: each sentence comes up onto the line, a step after the one before, then
-    // waits dim until its beat lights it.
-    groups.forEach((group, i) => {
-      const a = beatAt(i);
-      const up = ease(span([AT.sheet[0] + i * 0.035, AT.sheet[0] + 0.1 + i * 0.035], p));
-      const o = (lerp(dim, 1, span([a, a + BEAT_IN], p)) * up).toFixed(3);
-      const y = `translateY(${((1 - up) * 0.55).toFixed(3)}em)`;
-      for (const w of group) { put(w, 'opacity', o); put(w, 'transform', y); }
-    });
+    // The motto: the first sentence comes up onto the line with the sheet. At the end of its beat it sinks back
+    // under the line and the next one rises in its place, so there is never more than one to read.
+    const rise = ease(span([AT.sheet[0], AT.sheet[0] + 0.1], p));
+    if (slots) {
+      slots.forEach((el, i) => {
+        const a = beatAt(i), b = beatAt(i + 1);
+        const inn = i ? ease(span([a, a + BEAT_IN], p)) : rise;
+        const out = i < beats - 1 ? ease(span([b - BEAT_OUT, b], p)) : 0;
+        const under = 1 - inn + out; // how far under the line: 0 standing on it, 1 gone
+        put(el, 'transform', `translateY(${(under * 1.15).toFixed(3)}em)`);
+        put(el, 'opacity', under >= 1 ? '0' : '1');
+      });
+    } else {
+      const y = `translateY(${((1 - rise) * 0.55).toFixed(3)}em)`;
+      for (const w of words) { put(w, 'opacity', rise.toFixed(3)); put(w, 'transform', y); }
+    }
+    // The city names under the legend leave as it arrives and come back when it has gone.
+    if (mapLabels) mapLabels.veil = span(AT.sheet, p) * (1 - span([0.02, 0.12], p2));
     // The sheet draws itself the way the book's lines do: the line from the start side, the crossing line through
     // it, the number up from under the line, and the dot last, landing with a small overshoot. Each piece is
     // written on its own element, and only when its value changes: a custom property on the chapter would
@@ -216,7 +245,7 @@ export function initDrive(hero, scene, points, features) {
     put(sheet.h, 'transform', `scaleX(${draw})`);
     put(sheet.v, 'transform', `scaleY(${draw})`);
     put(sheet.dot, 'scale', land);
-    put(sheet.period, 'scale', land);
+    for (const period of sheet.periods) put(period, 'scale', land);
     put(sheet.n, 'opacity', draw);
     put(sheet.n, 'translate', `0 ${((1 - draw + span([0.3, 1], p) * 0.25) * 14).toFixed(2)}%`); // then it keeps drifting, slowly
   }
@@ -262,8 +291,9 @@ function buildChapter(el, scene, features, hero) {
   steps[2]?.append(note);
   const lede = el.querySelector('.section__lede');
 
-  // The rail: all four steps on one line along the bottom, lit as far as the work has come. It repeats the steps'
-  // names for the eye, so it is hidden from assistive tech: the list above it is the content.
+  // The rail: the four steps as numbers on one line along the bottom, lit as far as the work has come. It only keeps
+  // the place. The step's name and sentence are said once, under the title, so the rail carries no names and is
+  // hidden from assistive tech: the list is the content.
   const rail = document.createElement('ol');
   rail.className = 'build-rail';
   rail.setAttribute('aria-hidden', 'true');
@@ -272,10 +302,7 @@ function buildChapter(el, scene, features, hero) {
     const n = document.createElement('span');
     n.className = 'build-rail__n';
     n.textContent = String(i + 1);
-    const name = document.createElement('span');
-    name.className = 'build-rail__name';
-    name.textContent = li.querySelector('h3')?.textContent.trim() || '';
-    stop.append(n, name);
+    stop.append(n);
     rail.append(stop);
     return { stop, state: '' };
   });
@@ -313,16 +340,20 @@ function buildChapter(el, scene, features, hero) {
   ];
   const dunam = Number(p.dunam) || null;
 
-  // Overlay: dimension lines, labels, the leader and the white sign (all aria-hidden but the sign's link).
+  // Two layers over the map (all aria-hidden but the sign's link). What is drawn on the site, the dimension lines
+  // and their labels, lies under the chapter's night like the map itself, so where the title and the step stand a
+  // line fades out behind them and never crosses the text. The white sign and its leader hang above the night.
+  const drawn = document.createElement('div');
+  drawn.className = 'build-drawn';
+  drawn.setAttribute('aria-hidden', 'true');
+  drawn.innerHTML = `
+    <svg width="100%" height="100%">${dims.map(() => '<path class="dim" d=""/>').join('')}</svg>
+    ${dims.map((d) => `<span class="build-label">${fmt.format(Math.round(d.len / 10) * 10)} מ'</span>`).join('')}
+    ${dunam ? `<span class="build-label build-label--area">${fmt.format(dunam)} דונם<small>שטח התכנית</small></span>` : ''}`;
   const overlay = document.createElement('div');
   overlay.className = 'build-overlay';
   overlay.innerHTML = `
-    <svg width="100%" height="100%" aria-hidden="true">
-      ${dims.map(() => '<path class="dim" d=""/>').join('')}
-      <line class="leader" x1="0" y1="0" x2="0" y2="0"/><circle class="leader-dot" r="6" cx="-99" cy="-99"/>
-    </svg>
-    ${dims.map((d) => `<span class="build-label" aria-hidden="true">${fmt.format(Math.round(d.len / 10) * 10)} מ'</span>`).join('')}
-    ${dunam ? `<span class="build-label build-label--area" aria-hidden="true">${fmt.format(dunam)} דונם<small>שטח התכנית</small></span>` : ''}
+    <svg width="100%" height="100%" aria-hidden="true"><line class="leader" x1="0" y1="0" x2="0" y2="0"/><circle class="leader-dot" r="6" cx="-99" cy="-99"/></svg>
     <div class="build-sign">
       <p class="build-sign__meta">${esc(place)}</p>
       <h3 class="build-sign__title">${esc(p.title)}</h3>
@@ -333,19 +364,26 @@ function buildChapter(el, scene, features, hero) {
       <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><span class="stage-row__track" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="stage-row__fill"></span></span><span class="stage-row__label">${esc(p.stageLabel || '')}</span></div>
       <a class="build-sign__go" href="${esc(href)}"><span>${p.page ? 'לעמוד הפרויקט' : 'התכנית במפת הפרויקטים'}</span><i aria-hidden="true"></i></a>
     </div>`;
-  innerEl.prepend(overlay);
+  innerEl.prepend(drawn, overlay);
 
-  const paths = [...overlay.querySelectorAll('.dim')];
-  const labels = [...overlay.querySelectorAll('.build-label:not(.build-label--area)')];
-  const areaLabel = overlay.querySelector('.build-label--area');
+  const paths = [...drawn.querySelectorAll('.dim')];
+  const labels = [...drawn.querySelectorAll('.build-label:not(.build-label--area)')];
+  const areaLabel = drawn.querySelector('.build-label--area');
   const leader = overlay.querySelector('.leader'), dot = overlay.querySelector('.leader-dot');
   const sign = overlay.querySelector('.build-sign');
   const track = sign.querySelector('.stage-row__track');
   const now = p.completed ? 4 : Math.min(4, Math.max(1, Number(p.stageNumber) || 1));
   // Sizes the scroll frame needs, kept by ResizeObservers: reading them inside the frame, after its writes,
   // forced a layout on every step of the scroll.
-  const box = { left: 0, w: innerWidth, sw: 0, sh: 0 };
+  const box = { left: 0, w: innerWidth, sw: 0, sh: 0, shift: 0.13 };
   new ResizeObserver(() => { box.left = overlay.getBoundingClientRect().left; box.w = overlay.clientWidth; }).observe(overlay);
+  // How far the picture slides off the text's side: half the share of the window the title and the steps take, so
+  // the plan sits in the middle of what is left. A narrow window, where the text takes more, slides it further.
+  const texts = [title, ...steps.flatMap((li) => [...li.children])].filter(Boolean);
+  new ResizeObserver(() => {
+    const edge = Math.min(...texts.map((t) => t.getBoundingClientRect().left).filter((x) => x > 0));
+    box.shift = Number.isFinite(edge) ? Math.min(0.24, Math.max(0.13, (innerWidth - edge) / (2 * innerWidth))) : 0.13;
+  }).observe(innerEl);
   new ResizeObserver(([e]) => { const b = e.borderBoxSize?.[0]; box.sw = b ? b.inlineSize : sign.offsetWidth; box.sh = b ? b.blockSize : sign.offsetHeight; }).observe(sign);
 
   let preloaded = false;
@@ -374,8 +412,8 @@ function buildChapter(el, scene, features, hero) {
     const live = q > 0;
     const ox = live ? box.left : 0; // screen x → overlay x (a scrollbar shifts it)
     if (live) preload();
-    // Slide the picture off the steps' side on wide screens.
-    scene.setShift(phone.matches ? 0 : 0.13 * ease(span(BUILD.fly, q)));
+    // Slide the picture off the text's side on wide screens.
+    scene.setShift(phone.matches ? 0 : box.shift * ease(span(BUILD.fly, q)));
     scene.showPlans(!live);
     const risen = span(BUILD.rise, q);
     const h = risen >= 1 ? 1e5 : Math.floor((RISE_TOP * ease(risen)) / FLOOR) * FLOOR;
@@ -396,15 +434,16 @@ function buildChapter(el, scene, features, hero) {
     // chapter lifts, the road's horizon is already at its edge.
     document.documentElement.classList.toggle('night-fallen', fall > 0.995);
 
-    // One step at a time: in from the start side, out upwards as the next arrives.
+    // One step at a time, under the title: it comes up into place and leaves upwards before the next arrives, the
+    // way the paragraphs of the chapter before it do. Nothing of the other three steps is on screen.
     steps.forEach((li, i) => {
       const [a, b] = BUILD.steps[i];
-      const inn = span([a, a + 0.035], q);
-      const out = i < steps.length - 1 ? span([b - 0.03, b], q) : 0;
+      const inn = ease(span([a, a + 0.035], q));
+      const out = i < steps.length - 1 ? ease(span([b - 0.03, b], q)) : 0;
       const o = inn * (1 - out);
       li.style.opacity = o.toFixed(3);
       li.style.visibility = o > 0.001 ? 'visible' : 'hidden';
-      li.style.transform = `translate(${((1 - inn) * 48).toFixed(1)}px, ${(-out * 28).toFixed(1)}px)`;
+      li.style.transform = `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`;
     });
     if (lede) lede.style.opacity = span(BUILD.lede, q).toFixed(3);
     // The rail: the line leaving each step turns orange across that step's stretch of the scroll.

@@ -272,14 +272,30 @@ export async function mount3D(hero, features, { pred, onLock, onSheet }) {
   })();
   labelsEl.innerHTML = cities.map((c) => `<span class="hero-label">${esc(c.name)}</span>`).join('');
   const labelNodes = [...labelsEl.children];
+  /**
+   * How far a point on screen lies under the drive's first legend, 0 → 1. Wide windows have the legend in the
+   * bottom start corner (the page is right to left), narrow ones across the bottom; the names thin out towards it.
+   */
+  function underLegend(x, y, W, H) {
+    if (W <= 900) return Math.min(1, Math.max(0, (y / H - 0.24) / 0.16));
+    const d = Math.hypot((W - x) / (0.62 * W), (y - 0.78 * H) / (0.74 * H));
+    return Math.min(1, Math.max(0, (1 - d) / 0.38));
+  }
   function layoutLabels(r) {
     const op = r > 120000 ? Math.min(1, (r - 120000) / 90000) : 0;
     labelsEl.style.opacity = op;
     if (!op) return;
+    // While the drive's first chapter reads, no city name stands behind its text: drive.js sets labelsEl.veil,
+    // 0 → 1, as the legend arrives, and a name under the legend fades by that much.
+    const veil = labelsEl.veil || 0;
+    const { w: W, h: H } = scene.size();
     cities.forEach((c, i) => {
-      const s = scene.toScreen(c.x, c.z);
-      labelNodes[i].style.display = s ? '' : 'none';
-      if (s) labelNodes[i].style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y + 30)}px)`;
+      const s = scene.toScreen(c.x, c.z), node = labelNodes[i];
+      node.style.display = s ? '' : 'none';
+      if (!s) return;
+      node.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y + 30)}px)`;
+      const o = veil ? (1 - veil * underLegend(s.x, s.y + 30, W, H)).toFixed(2) : '';
+      if (node._o !== o) { node._o = o; node.style.opacity = o; }
     });
   }
 
