@@ -291,8 +291,9 @@ function buildChapter(el, scene, features, hero) {
   steps[2]?.append(note);
   const lede = el.querySelector('.section__lede');
 
-  // The rail: all four steps on one line along the bottom, lit as far as the work has come. It repeats the steps'
-  // names for the eye, so it is hidden from assistive tech: the list above it is the content.
+  // The rail: the four steps as numbers on one line along the bottom, lit as far as the work has come. It only keeps
+  // the place. The step's name and sentence are said once, under the title, so the rail carries no names and is
+  // hidden from assistive tech: the list is the content.
   const rail = document.createElement('ol');
   rail.className = 'build-rail';
   rail.setAttribute('aria-hidden', 'true');
@@ -301,10 +302,7 @@ function buildChapter(el, scene, features, hero) {
     const n = document.createElement('span');
     n.className = 'build-rail__n';
     n.textContent = String(i + 1);
-    const name = document.createElement('span');
-    name.className = 'build-rail__name';
-    name.textContent = li.querySelector('h3')?.textContent.trim() || '';
-    stop.append(n, name);
+    stop.append(n);
     rail.append(stop);
     return { stop, state: '' };
   });
@@ -342,16 +340,20 @@ function buildChapter(el, scene, features, hero) {
   ];
   const dunam = Number(p.dunam) || null;
 
-  // Overlay: dimension lines, labels, the leader and the white sign (all aria-hidden but the sign's link).
+  // Two layers over the map (all aria-hidden but the sign's link). What is drawn on the site, the dimension lines
+  // and their labels, lies under the chapter's night like the map itself, so where the title and the step stand a
+  // line fades out behind them and never crosses the text. The white sign and its leader hang above the night.
+  const drawn = document.createElement('div');
+  drawn.className = 'build-drawn';
+  drawn.setAttribute('aria-hidden', 'true');
+  drawn.innerHTML = `
+    <svg width="100%" height="100%">${dims.map(() => '<path class="dim" d=""/>').join('')}</svg>
+    ${dims.map((d) => `<span class="build-label">${fmt.format(Math.round(d.len / 10) * 10)} מ'</span>`).join('')}
+    ${dunam ? `<span class="build-label build-label--area">${fmt.format(dunam)} דונם<small>שטח התכנית</small></span>` : ''}`;
   const overlay = document.createElement('div');
   overlay.className = 'build-overlay';
   overlay.innerHTML = `
-    <svg width="100%" height="100%" aria-hidden="true">
-      ${dims.map(() => '<path class="dim" d=""/>').join('')}
-      <line class="leader" x1="0" y1="0" x2="0" y2="0"/><circle class="leader-dot" r="6" cx="-99" cy="-99"/>
-    </svg>
-    ${dims.map((d) => `<span class="build-label" aria-hidden="true">${fmt.format(Math.round(d.len / 10) * 10)} מ'</span>`).join('')}
-    ${dunam ? `<span class="build-label build-label--area" aria-hidden="true">${fmt.format(dunam)} דונם<small>שטח התכנית</small></span>` : ''}
+    <svg width="100%" height="100%" aria-hidden="true"><line class="leader" x1="0" y1="0" x2="0" y2="0"/><circle class="leader-dot" r="6" cx="-99" cy="-99"/></svg>
     <div class="build-sign">
       <p class="build-sign__meta">${esc(place)}</p>
       <h3 class="build-sign__title">${esc(p.title)}</h3>
@@ -362,19 +364,26 @@ function buildChapter(el, scene, features, hero) {
       <div class="stage-row${p.completed ? ' stage-row--done' : ''}"><span class="stage-row__track" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="stage-row__fill"></span></span><span class="stage-row__label">${esc(p.stageLabel || '')}</span></div>
       <a class="build-sign__go" href="${esc(href)}"><span>${p.page ? 'לעמוד הפרויקט' : 'התכנית במפת הפרויקטים'}</span><i aria-hidden="true"></i></a>
     </div>`;
-  innerEl.prepend(overlay);
+  innerEl.prepend(drawn, overlay);
 
-  const paths = [...overlay.querySelectorAll('.dim')];
-  const labels = [...overlay.querySelectorAll('.build-label:not(.build-label--area)')];
-  const areaLabel = overlay.querySelector('.build-label--area');
+  const paths = [...drawn.querySelectorAll('.dim')];
+  const labels = [...drawn.querySelectorAll('.build-label:not(.build-label--area)')];
+  const areaLabel = drawn.querySelector('.build-label--area');
   const leader = overlay.querySelector('.leader'), dot = overlay.querySelector('.leader-dot');
   const sign = overlay.querySelector('.build-sign');
   const track = sign.querySelector('.stage-row__track');
   const now = p.completed ? 4 : Math.min(4, Math.max(1, Number(p.stageNumber) || 1));
   // Sizes the scroll frame needs, kept by ResizeObservers: reading them inside the frame, after its writes,
   // forced a layout on every step of the scroll.
-  const box = { left: 0, w: innerWidth, sw: 0, sh: 0 };
+  const box = { left: 0, w: innerWidth, sw: 0, sh: 0, shift: 0.13 };
   new ResizeObserver(() => { box.left = overlay.getBoundingClientRect().left; box.w = overlay.clientWidth; }).observe(overlay);
+  // How far the picture slides off the text's side: half the share of the window the title and the steps take, so
+  // the plan sits in the middle of what is left. A narrow window, where the text takes more, slides it further.
+  const texts = [title, ...steps.flatMap((li) => [...li.children])].filter(Boolean);
+  new ResizeObserver(() => {
+    const edge = Math.min(...texts.map((t) => t.getBoundingClientRect().left).filter((x) => x > 0));
+    box.shift = Number.isFinite(edge) ? Math.min(0.24, Math.max(0.13, (innerWidth - edge) / (2 * innerWidth))) : 0.13;
+  }).observe(innerEl);
   new ResizeObserver(([e]) => { const b = e.borderBoxSize?.[0]; box.sw = b ? b.inlineSize : sign.offsetWidth; box.sh = b ? b.blockSize : sign.offsetHeight; }).observe(sign);
 
   let preloaded = false;
@@ -403,8 +412,8 @@ function buildChapter(el, scene, features, hero) {
     const live = q > 0;
     const ox = live ? box.left : 0; // screen x → overlay x (a scrollbar shifts it)
     if (live) preload();
-    // Slide the picture off the steps' side on wide screens.
-    scene.setShift(phone.matches ? 0 : 0.13 * ease(span(BUILD.fly, q)));
+    // Slide the picture off the text's side on wide screens.
+    scene.setShift(phone.matches ? 0 : box.shift * ease(span(BUILD.fly, q)));
     scene.showPlans(!live);
     const risen = span(BUILD.rise, q);
     const h = risen >= 1 ? 1e5 : Math.floor((RISE_TOP * ease(risen)) / FLOOR) * FLOOR;
@@ -425,15 +434,16 @@ function buildChapter(el, scene, features, hero) {
     // chapter lifts, the road's horizon is already at its edge.
     document.documentElement.classList.toggle('night-fallen', fall > 0.995);
 
-    // One step at a time: in from the start side, out upwards as the next arrives.
+    // One step at a time, under the title: it comes up into place and leaves upwards before the next arrives, the
+    // way the paragraphs of the chapter before it do. Nothing of the other three steps is on screen.
     steps.forEach((li, i) => {
       const [a, b] = BUILD.steps[i];
-      const inn = span([a, a + 0.035], q);
-      const out = i < steps.length - 1 ? span([b - 0.03, b], q) : 0;
+      const inn = ease(span([a, a + 0.035], q));
+      const out = i < steps.length - 1 ? ease(span([b - 0.03, b], q)) : 0;
       const o = inn * (1 - out);
       li.style.opacity = o.toFixed(3);
       li.style.visibility = o > 0.001 ? 'visible' : 'hidden';
-      li.style.transform = `translate(${((1 - inn) * 48).toFixed(1)}px, ${(-out * 28).toFixed(1)}px)`;
+      li.style.transform = `translateY(${((1 - inn) * 22 - out * 16).toFixed(1)}px)`;
     });
     if (lede) lede.style.opacity = span(BUILD.lede, q).toFixed(3);
     // The rail: the line leaving each step turns orange across that step's stretch of the scroll.
