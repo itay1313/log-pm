@@ -242,7 +242,7 @@ html.drive-on .drive-build.is-live .section__lede { max-width: 40ch; margin: 0 0
   html.drive-on .drive-build.is-live .drive-build__inner { padding-top: calc(var(--header-h) + 1rem); padding-bottom: calc(58px + 1rem + env(safe-area-inset-bottom)); }
   html.drive-on .drive-build.is-live .drive-build__inner::before {
     background:
-      linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 80%, transparent) 0%, transparent 24%, transparent 38%, color-mix(in srgb, var(--night-deep) 90%, transparent) 68%, color-mix(in srgb, var(--night-deep) 94%, transparent) 100%) bottom / 100% 50% no-repeat, /* the step reads over white buildings */
+      linear-gradient(180deg, color-mix(in srgb, var(--night-deep) 90%, transparent) 0%, color-mix(in srgb, var(--night-deep) 80%, transparent) 17%, transparent 27%, transparent 38%, color-mix(in srgb, var(--night-deep) 90%, transparent) 68%, color-mix(in srgb, var(--night-deep) 94%, transparent) 100%) bottom / 100% 50% no-repeat, /* the step reads over white buildings */
       linear-gradient(0deg, color-mix(in srgb, var(--night-deep) 80%, transparent) 0%, transparent 70%) top / 100% 50% no-repeat;
   }
   /* A phone keeps the map in the middle: the title and the plan's name above it, the step under it, over the rail. */

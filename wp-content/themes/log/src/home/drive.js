@@ -417,6 +417,7 @@ function buildChapter(el, scene, features, hero) {
     return { tx: a.tx, tz: a.tz, radius: lerp(a.radius, b.radius, t), phi: lerp(a.phi, b.phi, t), theta: lerp(a.theta, b.theta, t) };
   }
 
+  let wasOnSite = false;
   function render(q) {
     const live = q > 0;
     const ox = live ? box.left : 0; // screen x → overlay x (a scrollbar shifts it)
@@ -424,6 +425,10 @@ function buildChapter(el, scene, features, hero) {
     // Slide the picture off the text's side on wide screens.
     scene.setShift(phone.matches ? 0 : box.shift * ease(span(BUILD.fly, q)));
     scene.showPlans(!live);
+    // A phone's hero keeps a night over the top half for its headline; here it lay over the plan (hero.css lifts it,
+    // once the flight in is over and the chapter stands on its own night).
+    const onSite = q >= BUILD.steps[0][0];
+    if (onSite !== wasOnSite) { wasOnSite = onSite; hero.classList.toggle('is-site', onSite); }
     const risen = span(BUILD.rise, q);
     const h = risen >= 1 ? 1e5 : Math.floor((RISE_TOP * ease(risen)) / FLOOR) * FLOOR;
     scene.site({
