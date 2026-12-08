@@ -51,6 +51,12 @@ const MAX_DETAIL_TILES = LIGHT ? 18 : 30;
 const MAX_MID_TILES = LIGHT ? 9 : 12;
 const MAX_REGIONAL_TILES = 16;
 
+// The last line of each of the scene's own fragment shaders. three's materials end on this step; a hand-written
+// shader has to ask for it. Into the composer's buffer it changes nothing (the output pass does the conversion), but
+// the light map draws straight to the canvas, and without it the sea, the roads and the beacons went out as raw
+// linear values: the sea near black, the lines faint, the orange too red.
+const TO_SCREEN = '#include <colorspace_fragment>';
+
 export async function createScene(container, { reduced = false } = {}) {
   const tpl = await tileTemplate();
 
@@ -274,6 +280,7 @@ export async function createScene(container, { reduced = false } = {}) {
         // The marker in miniature: an orange core in a navy ring, edges softened by a pixel.
         float edge = 1.0 - smoothstep(0.44, 0.5, d);
         gl_FragColor = vec4(mix(uWorks, uPlate, smoothstep(0.27, 0.31, d)), vOn * edge * uAlpha);
+        ${TO_SCREEN}
       }`,
   });
   const beacons = new THREE.Points(new THREE.BufferGeometry(), beaconMat);
@@ -317,6 +324,7 @@ export async function createScene(container, { reduced = false } = {}) {
       void main() {
         if (vDist > uDraw * uTotal || fract(vDist / uDash) > 0.5) discard; // dashes as long as their gaps
         gl_FragColor = vec4(uColor, 0.9);
+        ${TO_SCREEN}
       }`,
   });
   const siteFillMat = new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
@@ -947,6 +955,7 @@ function seaMaterial(color, opacity, reveal) {
         float edge = (1.0 - smoothstep(170000.0, 330000.0, d)) * boxFade(vXZ, uBox, 110000.0);
         float reveal = 1.0 - smoothstep(uReveal * 0.8, uReveal, d);
         gl_FragColor = vec4(uColor, uOpacity * edge * reveal);
+        ${TO_SCREEN}
       }`,
   });
 }
@@ -982,6 +991,7 @@ function lineMaterial(color, opacity, fog, reveal = null) {
         float reveal = 1.0 - smoothstep(uReveal * 0.82, uReveal, distance(vXZ, uCenter));
         float fog = 1.0 - smoothstep(uFogNear, uFogFar, vDepth);
         gl_FragColor = vec4(uColor, uOpacity * reveal * fog * boxFade(vXZ, uBox, 60000.0));
+        ${TO_SCREEN}
       }`,
   });
 }
