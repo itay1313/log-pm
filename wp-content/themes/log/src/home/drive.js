@@ -375,8 +375,17 @@ function buildChapter(el, scene, features, hero) {
   const now = p.completed ? 4 : Math.min(4, Math.max(1, Number(p.stageNumber) || 1));
   // Sizes the scroll frame needs, kept by ResizeObservers: reading them inside the frame, after its writes,
   // forced a layout on every step of the scroll.
-  const box = { left: 0, w: innerWidth, sw: 0, sh: 0, shift: 0.13 };
-  new ResizeObserver(() => { box.left = overlay.getBoundingClientRect().left; box.w = overlay.clientWidth; }).observe(overlay);
+  const box = { left: 0, w: innerWidth, h: innerHeight, sw: 0, sh: 0, shift: 0.13 };
+  new ResizeObserver(() => { box.left = overlay.getBoundingClientRect().left; box.w = overlay.clientWidth; box.h = overlay.clientHeight; }).observe(overlay);
+  /**
+   * How clear the map is at a point of the overlay, 0 → 1. The night behind the title and the step (drive.css,
+   * .drive-build__inner::before) is an ellipse from the text's top corner on wide windows and two bands on a phone;
+   * a length drawn under it showed through as a ghost, so it leaves by as much as the night covers it.
+   */
+  const clearAt = (x, y) => {
+    if (phone.matches) { const t = y / box.h; return Math.min(span([0.06, 0.2], t), 1 - span([0.42, 0.58], t)); }
+    return span([0.6, 0.9], Math.hypot((box.w - x) / (0.54 * box.w), (y - 0.2 * box.h) / (0.76 * box.h)));
+  };
   // How far the picture slides off the text's side: half the share of the window the title and the steps take, so
   // the plan sits in the middle of what is left. A narrow window, where the text takes more, slides it further.
   const texts = [title, ...steps.flatMap((li) => [...li.children])].filter(Boolean);
@@ -467,8 +476,9 @@ function buildChapter(el, scene, features, hero) {
       const len = Math.hypot(bx - ax, by - ay) || 1, nx = (-(by - ay) / len) * 7, ny = ((bx - ax) / len) * 7;
       paths[i].setAttribute('d', `M${ax},${ay}L${bx},${by}M${ax - nx},${ay - ny}L${ax + nx},${ay + ny}M${bx - nx},${by - ny}L${bx + nx},${by + ny}`);
       paths[i].style.opacity = dShow;
-      labels[i].style.opacity = dShow;
-      labels[i].style.transform = `translate(${mxs + nx * 3.2}px, ${mys + ny * 3.2}px)`;
+      const lx = mxs + nx * 3.2, ly = mys + ny * 3.2;
+      labels[i].style.opacity = (dShow * clearAt(lx, ly)).toFixed(3);
+      labels[i].style.transform = `translate(${lx}px, ${ly}px)`;
     });
     if (areaLabel) {
       const c = shifted(scene.toScreen(site.cx, site.cz), ox);

@@ -272,6 +272,9 @@ export async function mount3D(hero, features, { pred, onLock, onSheet }) {
   })();
   labelsEl.innerHTML = cities.map((c) => `<span class="hero-label">${esc(c.name)}</span>`).join('');
   const labelNodes = [...labelsEl.children];
+  // Each name's width, kept by a ResizeObserver so the frame never measures: a name is held inside the window by it.
+  const labelSizes = new ResizeObserver((entries) => entries.forEach((e) => { e.target._w = e.borderBoxSize?.[0]?.inlineSize ?? e.target.offsetWidth; }));
+  labelNodes.forEach((n) => labelSizes.observe(n));
   /**
    * How far a point on screen lies under the drive's first legend, 0 → 1. Wide windows have the legend in the
    * bottom start corner (the page is right to left), narrow ones across the bottom; the names thin out towards it.
@@ -281,6 +284,7 @@ export async function mount3D(hero, features, { pred, onLock, onSheet }) {
     const d = Math.hypot((W - x) / (0.62 * W), (y - 0.78 * H) / (0.74 * H));
     return Math.min(1, Math.max(0, (1 - d) / 0.38));
   }
+  const EDGE = 10; // px a name keeps from the window's side
   function layoutLabels(r) {
     const op = r > 120000 ? Math.min(1, (r - 120000) / 90000) : 0;
     labelsEl.style.opacity = op;
@@ -293,8 +297,13 @@ export async function mount3D(hero, features, { pred, onLock, onSheet }) {
       const s = scene.toScreen(c.x, c.z), node = labelNodes[i];
       node.style.display = s ? '' : 'none';
       if (!s) return;
-      node.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y + 30)}px)`;
-      const o = veil ? (1 - veil * underLegend(s.x, s.y + 30, W, H)).toFixed(2) : '';
+      // A name whose place nears the window's edge stays whole inside it; it leaves as the place itself does.
+      const half = (node._w || 90) / 2 + EDGE;
+      const x = half * 2 < W ? Math.min(W - half, Math.max(half, s.x)) : s.x;
+      const out = Math.max(-s.x, s.x - W, 0);
+      const keep = (veil ? 1 - veil * underLegend(x, s.y + 30, W, H) : 1) * Math.max(0, 1 - out / 24);
+      node.style.transform = `translate(${Math.round(x)}px, ${Math.round(s.y + 30)}px)`;
+      const o = keep < 1 ? keep.toFixed(2) : '';
       if (node._o !== o) { node._o = o; node.style.opacity = o; }
     });
   }
