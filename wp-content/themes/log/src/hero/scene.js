@@ -111,6 +111,9 @@ export async function createScene(container, { reduced = false } = {}) {
     planEdge: lineMaterial(color.paper2, 1.0, fogUniforms),
   };
 
+  // The plans' fills lie on the land, which is the night sky's fog colour.
+  const setPlanFill = glassFill(mat.planFill, C.fog), setPlanFillLarge = glassFill(mat.planFillLarge, C.fog);
+
   const groups = { national: new THREE.Group(), regional: new THREE.Group(), mid: new THREE.Group(), detail: new THREE.Group(), plans: new THREE.Group() };
   Object.values(groups).forEach((g) => scene.add(g));
 
@@ -317,24 +320,7 @@ export async function createScene(container, { reduced = false } = {}) {
       }`,
   });
   const siteFillMat = new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  // The light map has no glow pass, so its frame goes straight to the canvas, where a see-through face mixes in sRGB
-  // and not in linear light as the composer's buffer does: the same 16% of orange over the night ground came out grey
-  // on phones and touch screens. There the fill takes the colour that, mixed in sRGB at the same opacity over the
-  // flattened city, lands where the linear mix lands (brighter than the orange itself, which the mix brings back down).
-  const siteFillTint = (() => {
-    if (!LIGHT) return null;
-    const enc = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); // linear → sRGB
-    const plan = new THREE.Color(C.plan), ground = new THREE.Color(C.buildingFace); // linear, as three keeps them
-    const out = new THREE.Color();
-    siteFillMat.premultipliedAlpha = true; // the colour runs past 1; times the opacity it is back in range before the canvas clamps it
-    let last = -1;
-    return (a) => {
-      if (a === last || a < 0.002) return;
-      last = a;
-      const ch = (k) => (enc(a * plan[k] + (1 - a) * ground[k]) - (1 - a) * enc(ground[k])) / a;
-      siteFillMat.color.copy(out.setRGB(ch('r'), ch('g'), ch('b'), THREE.SRGBColorSpace));
-    };
-  })();
+  const setSiteFill = glassFill(siteFillMat, C.buildingFace); // over the flattened city
 
   /** Rings of one plan (local x/z, outer first) become the site. Returns its centre, size and rings. */
   function setSite(boundary) {
@@ -522,8 +508,8 @@ export async function createScene(container, { reduced = false } = {}) {
     mat.rail.uniforms.uOpacity.value = 0.16 * smooth(DETAIL_AT, DETAIL_AT * 0.45, r);
     mat.roadMajor.uniforms.uOpacity.value = 0.36 * smooth(DETAIL_AT, DETAIL_AT * 0.45, r);
     mat.national.uniforms.uOpacity.value = 0.42 * (1 - 0.6 * smooth(DETAIL_AT * 1.5, DETAIL_AT * 0.4, r));
-    mat.planFill.opacity = 0.7 - 0.42 * smooth(60000, 14000, r); // city level: the plan stays readable under the orange city, its paper edge marks it
-    mat.planFillLarge.opacity = 0.14 * (1 - smooth(80000, 30000, r)); // regional plans: gone by city level
+    setPlanFill(0.7 - 0.42 * smooth(60000, 14000, r)); // city level: the plan stays readable under the orange city, its paper edge marks it
+    setPlanFillLarge(0.14 * (1 - smooth(80000, 30000, r))); // regional plans: gone by city level
     if (site.ribbon) {
       const mpp = (2 * r * Math.tan((camera.fov * Math.PI) / 360)) / size.h;
       // A quiet dashed boundary: a thin line in short dashes, the way the book draws one (08, "תכנית על המפה").
@@ -745,8 +731,7 @@ export async function createScene(container, { reduced = false } = {}) {
       mat.building.userData.apply?.();
       site.group.visible = on;
       ribbonMat.uniforms.uDraw.value = draw;
-      siteFillTint?.(fill);
-      siteFillMat.opacity = fill;
+      setSiteFill(fill);
     },
     /** All the other plans on or off (the build site draws its own). */
     showPlans(v) { groups.plans.visible = v; },
@@ -863,6 +848,31 @@ function siteBuildings(material, line, face = 1) {
         gl_FragColor.rgb = mix(gl_FragColor.rgb, lineColor, lineOn);`);
   };
   return material;
+}
+
+/**
+ * A setter for the opacity of a see-through fill (a plan on the map, the site in the drive).
+ *
+ * The light map has no glow pass, so its frame goes straight to the canvas, where a see-through face mixes in sRGB
+ * and not in linear light as the composer's buffer does: the same share of orange over the night ground leaves far
+ * less colour, and the fills came out grey on phones and touch screens. There the fill takes the colour that, mixed
+ * in sRGB at the same opacity over `ground`, lands where the linear mix lands. That colour runs past 1 (the mix
+ * brings it back down), so the material is premultiplied: times the opacity it is in range before the canvas clamps it.
+ * The wide map only gets the opacity.
+ */
+function glassFill(material, ground) {
+  if (!LIGHT) return (a) => { material.opacity = a; };
+  const enc = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); // linear → sRGB
+  const face = material.color.clone(), under = new THREE.Color(ground), out = new THREE.Color(); // linear, as three keeps them
+  material.premultipliedAlpha = true;
+  let last = -1;
+  return (a) => {
+    material.opacity = a;
+    if (a === last || a < 0.002) return;
+    last = a;
+    const ch = (k) => (enc(a * face[k] + (1 - a) * under[k]) - (1 - a) * enc(under[k])) / a;
+    material.color.copy(out.setRGB(ch('r'), ch('g'), ch('b'), THREE.SRGBColorSpace));
+  };
 }
 
 /** The navy sky behind everything (was CSS; now in-scene so the glow pass has a background). */
