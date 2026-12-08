@@ -317,6 +317,24 @@ export async function createScene(container, { reduced = false } = {}) {
       }`,
   });
   const siteFillMat = new THREE.MeshBasicMaterial({ color: C.plan, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+  // The light map has no glow pass, so its frame goes straight to the canvas, where a see-through face mixes in sRGB
+  // and not in linear light as the composer's buffer does: the same 16% of orange over the night ground came out grey
+  // on phones and touch screens. There the fill takes the colour that, mixed in sRGB at the same opacity over the
+  // flattened city, lands where the linear mix lands (brighter than the orange itself, which the mix brings back down).
+  const siteFillTint = (() => {
+    if (!LIGHT) return null;
+    const enc = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); // linear → sRGB
+    const plan = new THREE.Color(C.plan), ground = new THREE.Color(C.buildingFace); // linear, as three keeps them
+    const out = new THREE.Color();
+    siteFillMat.premultipliedAlpha = true; // the colour runs past 1; times the opacity it is back in range before the canvas clamps it
+    let last = -1;
+    return (a) => {
+      if (a === last || a < 0.002) return;
+      last = a;
+      const ch = (k) => (enc(a * plan[k] + (1 - a) * ground[k]) - (1 - a) * enc(ground[k])) / a;
+      siteFillMat.color.copy(out.setRGB(ch('r'), ch('g'), ch('b'), THREE.SRGBColorSpace));
+    };
+  })();
 
   /** Rings of one plan (local x/z, outer first) become the site. Returns its centre, size and rings. */
   function setSite(boundary) {
@@ -727,6 +745,7 @@ export async function createScene(container, { reduced = false } = {}) {
       mat.building.userData.apply?.();
       site.group.visible = on;
       ribbonMat.uniforms.uDraw.value = draw;
+      siteFillTint?.(fill);
       siteFillMat.opacity = fill;
     },
     /** All the other plans on or off (the build site draws its own). */
