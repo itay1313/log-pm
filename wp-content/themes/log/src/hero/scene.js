@@ -41,6 +41,55 @@ const [HX, HZ] = toLocal(34.795, 32.05);
 const HOME_WIDE = { tx: HX - 3800, tz: HZ - 300, radius: 8000, phi: 1.16, theta: Math.PI - 0.27 };
 // A phone's headline sits above the map, so there is no sea to keep clear: the camera looks at the city itself.
 const HOME_TALL = { tx: HX - 800, tz: HZ - 300, radius: 8800, phi: 1.2, theta: Math.PI - 0.27 };
+// An upright tablet has the headline's column across most of its width, so the sea cannot stand beside the city:
+// it stands behind it. The camera comes round to the east and looks west over the roofs: the city fills the lower
+// end corner, the coast runs up from it, and the headline and the search sit over open water.
+const HOME_UPRIGHT = { tx: HX - 5150, tz: HZ - 50, radius: 8500, phi: 1.14, theta: Math.PI / 2 + 0.45 };
+// The shore of Tel Aviv and Jaffa from the port down to Bat Yam, as a few points (lng, lat): near enough to tell
+// which side of the search field the city stands on.
+const SHORE = [[34.7725, 32.0975], [34.7665, 32.083], [34.761, 32.0665], [34.7495, 32.053], [34.7465, 32.038], [34.74, 32.023]].map(([lng, lat]) => toLocal(lng, lat));
+const SHORE_GAP = 36; // px of open water between the shore and the field
+const probe = new THREE.PerspectiveCamera(30, 1, 10, 1e7), probeOff = new THREE.Vector3(), probePt = new THREE.Vector3();
+/** How far towards the start side (screen x, px) the shore reaches between two heights of the screen, in a view. */
+function shoreReach(v, w, h, top, bottom) {
+  probe.aspect = w / h;
+  probe.updateProjectionMatrix();
+  probe.position.set(v.tx, 0, v.tz).add(probeOff.setFromSpherical(new THREE.Spherical(v.radius, v.phi, v.theta)));
+  probe.lookAt(v.tx, 0, v.tz);
+  probe.updateMatrixWorld();
+  let reach = -Infinity;
+  for (let i = 0; i < SHORE.length - 1; i++) {
+    const [ax, az] = SHORE[i], [bx, bz] = SHORE[i + 1];
+    for (let k = 0; k <= 8; k++) {
+      probePt.set(ax + ((bx - ax) * k) / 8, 0, az + ((bz - az) * k) / 8).project(probe);
+      const y = (-probePt.y * 0.5 + 0.5) * h;
+      if (probePt.z < 1 && y >= top && y <= bottom) reach = Math.max(reach, (probePt.x * 0.5 + 0.5) * w);
+    }
+  }
+  return reach;
+}
+/**
+ * Where the camera rests, for a map of this size. `clear` is the box of the search field and its filters on the map
+ * (px: left, top, bottom), when the page has one.
+ *
+ * The wide view is composed for a window about 1440 by 900: the shore runs down the middle and the field ends just
+ * short of it. The headline's column keeps its width and its place from the top whatever the window does, so on a
+ * tablet held sideways, or in a short window, the field ran over the city. There the picture slides towards the end
+ * side, by the least that leaves open water beside the field at both ends of the camera's sway. Where the field is
+ * already clear, nothing moves.
+ */
+function homeFor(w, h, clear) {
+  if (w < 700) return HOME_TALL;
+  if (w < h * 1.05) return HOME_UPRIGHT;
+  if (!clear) return HOME_WIDE;
+  const slid = (m, theta = HOME_WIDE.theta) => ({ ...HOME_WIDE, tx: HOME_WIDE.tx - m, theta });
+  const reach = (m) => Math.max(...[0, SWAY].map((turn) => shoreReach(slid(m, HOME_WIDE.theta + turn), w, h, clear.top, clear.bottom + 40)));
+  const open = (m) => reach(m) <= clear.left - SHORE_GAP;
+  if (open(0)) return HOME_WIDE;
+  let lo = 0, hi = 2400;
+  for (let i = 0; i < 10; i++) { const mid = (lo + hi) / 2; if (open(mid)) hi = mid; else lo = mid; }
+  return slid(Math.ceil(hi / 10) * 10);
+}
 const SWAY = 0.1; // the resting camera breathes this far and back instead of orbiting the sea away
 const MID_AT = 9000; // below this the full-detail z14 city takes over from the z13 one
 const REGIONAL_AT = 170000;
@@ -57,7 +106,7 @@ const MAX_REGIONAL_TILES = 16;
 // linear values: the sea near black, the lines faint, the orange too red.
 const TO_SCREEN = '#include <colorspace_fragment>';
 
-export async function createScene(container, { reduced = false } = {}) {
+export async function createScene(container, { reduced = false, keepClear = null } = {}) {
   const tpl = await tileTemplate();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -402,7 +451,7 @@ export async function createScene(container, { reduced = false } = {}) {
   }
 
   // Camera ------------------------------------------------------------------
-  const HOME = (container.clientWidth || 1) < 700 ? HOME_TALL : HOME_WIDE;
+  let HOME = homeFor(container.clientWidth || 1, container.clientHeight || 1, keepClear?.());
   const view = { ...NATIONAL };
   function applyView() {
     const t = new THREE.Vector3(view.tx, 0, view.tz);
@@ -553,7 +602,19 @@ export async function createScene(container, { reduced = false } = {}) {
     composer.setSize(w, h);
     camera.aspect = w / h;
     applyShift();
+    rehome(w, h);
     beaconMat.uniforms.uSize.value = beaconSize() * (introBeacons ? 1.6 : 1);
+  }
+  let rehoming = null; // the flight a resize started: while it is in the air, the next resize may redirect it
+  /** A tablet turned on its side, a window dragged narrower: home moves, and a camera resting there goes with it. */
+  function rehome(w, h) {
+    const next = homeFor(w, h, keepClear?.());
+    if (next.theta === HOME.theta && Math.abs(next.tx - HOME.tx) < 150) return;
+    HOME = next;
+    const resting = sway?.isActive() || (rehoming && tween === rehoming && tween.isActive());
+    if (!introDone || held || !resting) return;
+    moveTo(HOME, { duration: 1.6 }).then(startSway);
+    rehoming = tween;
   }
   const ro = new ResizeObserver(resize);
   ro.observe(container);
@@ -572,7 +633,7 @@ export async function createScene(container, { reduced = false } = {}) {
     resume: () => { running = true; },
     radius: () => camera.position.distanceTo(controls.target),
     theta: () => new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)).theta,
-    national: HOME,
+    get national() { return HOME; },
 
     /** Screen position (CSS px within the container) for a local x/z; null when behind the camera. */
     toScreen(x, z, y = 0) {
