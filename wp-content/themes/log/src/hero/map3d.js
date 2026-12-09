@@ -74,7 +74,14 @@ export async function mount3D(hero, features, { pred, onLock, onSheet }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sheet = matchMedia('(max-width: 700px)');
 
-  const scene = await createScene(stage, { reduced });
+  // The search field and its filters, as a box on the map: the resting camera keeps the shore clear of it (scene.js).
+  const keepClear = () => {
+    const st = stage.getBoundingClientRect();
+    const boxes = [...hero.querySelectorAll('.hero-search, .hero-filters')].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+    if (!boxes.length) return null;
+    return { left: Math.min(...boxes.map((r) => r.left)) - st.left, top: Math.min(...boxes.map((r) => r.top)) - st.top, bottom: Math.max(...boxes.map((r) => r.bottom)) - st.top };
+  };
+  const scene = await createScene(stage, { reduced, keepClear });
 
   // Projects with a place on the map
   const all = features
