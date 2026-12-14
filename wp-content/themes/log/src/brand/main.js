@@ -136,6 +136,10 @@ pages.forEach((page, i) => {
 
 /** Where an element starts in the document. */
 const top = (el) => el.getBoundingClientRect().top + scrollY;
+/** Where the window stops so a sheet sits whole in it: its top less the space above it (--gy) and WordPress's bar. */
+const stop = (el) => top(el) - parseFloat(getComputedStyle(el).marginTop) - (parseFloat(getComputedStyle(document.documentElement).marginTop) || 0);
+/** The sheets stand whole in the window from here; narrower or lower (or zoomed in past it), they reflow (brand.css). */
+const WIDE = '(min-width: 1100px) and (min-height: 600px)';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------------------------------------------------------------- 2. the route */
@@ -163,7 +167,7 @@ if (chapters.length) {
   ];
   const at = places.map((p) => pages.indexOf(p.el));
   const R = 8, X = 22, PAD = 26;
-  const wide = matchMedia('(min-width: 1100px)'); // under it the line isn't shown
+  const wide = matchMedia(WIDE); // under it the line isn't shown
   let length = 0, done = null, dot = null, label = null, stops = [], current = -1, flash = 0, tops = [], shown = -1, queued = false;
 
   // Under 1100px the same stops fold into one round button at the bottom corner and the list it opens: the ring
@@ -229,7 +233,7 @@ if (chapters.length) {
       dot.setAttribute('cx', here.x.toFixed(1));
       dot.setAttribute('cy', here.y.toFixed(1));
       if (page !== shown) { shown = page; label.textContent = two(page + 1); }
-      label.style.translate = `0 ${here.y.toFixed(1)}px`;
+      label.style.translate = `0 ${Math.max(12, here.y).toFixed(1)}px`; // at the very top the number would be half out of the window
     } else {
       ring.style.strokeDashoffset = (100 * (1 - p)).toFixed(1);
     }
@@ -257,7 +261,7 @@ if (chapters.length) {
   document.documentElement.addEventListener('pointerleave', () => route.classList.remove('is-near'));
 
   tour = () => {
-    if (scrollY > innerHeight * 0.4 || !matchMedia('(min-width: 1100px)').matches) return;
+    if (scrollY > innerHeight * 0.4 || !matchMedia(WIDE).matches) return;
     try {
       if (sessionStorage.getItem('bk-route-met')) return;
       sessionStorage.setItem('bk-route-met', '1');
@@ -293,7 +297,7 @@ addEventListener('click', (e) => {
   const to = link && link.hash.length > 1 && document.getElementById(link.hash.slice(1));
   if (!to || !to.classList.contains('bk-page') || calm.matches || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
-  const y = top(to);
+  const y = stop(to);
   gsap.to(window, { scrollTo: { y, autoKill: true }, duration: gsap.utils.clamp(0.9, 2.2, Math.abs(y - scrollY) / 4200), ease: 'power3.inOut', overwrite: true });
   history.replaceState(null, '', link.hash);
 });
@@ -322,7 +326,7 @@ let opened = false;
 
 function motion() {
   const mm = gsap.matchMedia();
-  mm.add({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 1100px)' }, (ctx) => {
+  mm.add({ motion: '(prefers-reduced-motion: no-preference)', wide: WIDE }, (ctx) => {
     if (!ctx.conditions.motion) return undefined;
     const wide = ctx.conditions.wide; // under it the sheets reflow into a column
     const undo = [];
@@ -332,7 +336,7 @@ function motion() {
       if (e.target.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
       const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey) ? -1 : 0;
       if (!dir || !wide) return; // a phone scrolls the reflowed sheets as an ordinary page
-      const tops = pages.map(top);
+      const tops = pages.map(stop);
       let at = 0;
       tops.forEach((t, i) => { if (t <= scrollY + 4) at = i; });
       // Going back from the middle of a sheet returns to its start first.
