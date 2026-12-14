@@ -29,7 +29,7 @@ the_post();
 		printf( '<path d="M%s A49 49 0 0 1 %s"/>', $log_bk_pt( $log_bk_from + 11 ), $log_bk_pt( $log_bk_from + 79 ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 	echo '</svg>';
-?><i class="bk-veil__dot"></i><?php if ( ! post_password_required() ) : ?><div class="bk-veil__logo"><?php echo log_logo( [ 'variant' => 'night', 'tagline' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div><?php endif; ?></div>
+?><i class="bk-veil__dot"></i><?php if ( ! post_password_required() ) : ?><div class="bk-veil__logo"><?php echo log_logo( [ 'variant' => 'night' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div><?php endif; ?></div>
 <main class="bk-book">
 	<?php if ( post_password_required() ) : ?>
 		<section class="bk-page bk-page--night bk-lock" aria-label="ספר המותג">

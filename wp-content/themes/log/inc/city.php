@@ -24,6 +24,7 @@ defined( 'ABSPATH' ) || exit;
  *   plan      A plan's corners on the street grid, [[col,row], ...]. What stands inside it today is cleared.
  *   ghosts    true: inside the plan, the proposed buildings stand as a massing study, the way the site's project
  *             cards draw a plan not yet built: see-through orange volumes with a floor line on every storey.
+ *   bound_dot false: the boundary without its dot (the cover, where the crossing already has the page's dot).
  *   dims      Dimension lines along the plan's two near sides. area: its size, written on it.
  *   pins      Projects: [col,row] is one dot, [col,row,n] is n projects at one place.
  *   fade      [from, to] in sheet pixels from the top: the roads come out of the ground between the two, so words can stand above.
@@ -35,7 +36,7 @@ function log_city( array $o = [] ): string {
 	$o += [
 		'w' => 1280, 'h' => 720, 'seed' => 7, 'cols' => 12, 'rows' => 9, 'block' => 84, 'street' => 18,
 		'scale' => 0.62, 'theta' => 34, 'tilt' => 0.56, 'cx' => 0.5, 'cy' => 0.55, 'density' => 0.9,
-		'plan' => [], 'ghosts' => false, 'dims' => true, 'area' => true, 'pins' => [], 'fade' => [], 'label' => '', 'class' => '',
+		'plan' => [], 'ghosts' => false, 'dims' => true, 'area' => true, 'pins' => [], 'fade' => [], 'label' => '', 'class' => '', 'bound_dot' => true,
 	];
 	static $uid = 0;
 	$uid++;
@@ -193,7 +194,7 @@ function log_city( array $o = [] ): string {
 		}
 		$site = '<g class="cty__site"><path class="cty__plate" d="' . $ring . '"/><path class="cty__streets" d="' . $streets . '"/><g class="cty__rounds">' . $rounds . '</g></g>';
 		$first = $pt( ...$grid( ...$plan[0] ) );
-		$over  = '<path class="cty__bound" d="' . $ring . '"/><circle class="cty__bound-dot" cx="' . $n( $first[0] ) . '" cy="' . $n( $first[1] ) . '" r="4.5"/>';
+		$over  = '<path class="cty__bound" d="' . $ring . '"/>' . ( $o['bound_dot'] ? '<circle class="cty__bound-dot" cx="' . $n( $first[0] ) . '" cy="' . $n( $first[1] ) . '" r="4.5"/>' : '' );
 
 		// Measured from the drawing: the lengths of the two near sides, and the area inside the boundary.
 		if ( $o['dims'] ) {
