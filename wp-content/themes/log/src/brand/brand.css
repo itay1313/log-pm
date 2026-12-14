@@ -37,21 +37,32 @@ img, svg { display: block; max-width: 100%; }
 
 /* ------------------------------------------------------------------ the book and the sheet */
 
+/* Registered, so a sheet works its space out once and its children inherit lengths, not a sum to redo inside their own container. */
+@property --gx { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --gy { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
 .bk-book {
   container-type: inline-size;
   counter-reset: bk-page;
+  overflow: clip; /* nothing that bleeds past a sheet widens the page */
   display: grid;
   justify-items: center;
 }
 
 /*
- * On screen the sheets follow one another down an ordinary page, each as wide as the window. A sheet may be a
- * little taller than the window (the page scrolls); only on a very wide, low window does it stop growing, and
- * then its ground carries on to both edges.
+ * On screen the sheets follow one another down an ordinary page, and each one fits the window whole, the way a
+ * slide fits a projector (LOG, 14.12.2026: "100vh, equal space left and right, top and bottom"). The sheet is as
+ * large as the window allows at 16:9 and sits in its middle: --gx is the space on each side, --gy above and below.
+ * Its ground carries on into that space, and a photograph that bleeds bleeds into it too, so the window is one
+ * picture with the sheet's 1280x720 drawing centred in it. Ctrl+ makes the window smaller in CSS pixels, so the
+ * sheet stays whole at any zoom; past the breakpoint below, the sheets reflow and the type grows with the zoom.
  */
 .bk-page {
-  --w: min(100cqw, 210svh);
+  --avail: calc(100svh - var(--wp-admin--admin-bar--height, 0px)); /* under WordPress's bar, for whoever is signed in */
+  --w: min(100cqw, var(--avail) * 1280 / 720);
   --u: calc(var(--w) / 1280);
+  --gx: calc((100cqw - var(--w)) / 2);
+  --gy: max(0px, (var(--avail) - 720 * var(--u)) / 2);
   --q: var(--u);
   --line: var(--ink);
   --muted: var(--slate);
@@ -63,13 +74,15 @@ img, svg { display: block; max-width: 100%; }
   flex-direction: column;
   width: var(--w);
   height: calc(720 * var(--u));
+  margin-block: var(--gy);
+  scroll-margin-top: calc(var(--gy) + var(--wp-admin--admin-bar--height, 0px)); /* a link to a sheet stops with the sheet whole in the window */
   padding: calc(40 * var(--u)) calc(67 * var(--u)) 0;
-  overflow: hidden;
+  overflow: visible; /* clip-path is the sheet's edge: the window, so what bleeds reaches it (the book clips the rest) */
   background: var(--ground);
   color: var(--ink);
   font-size: var(--fs-p);
   box-shadow: 0 0 0 100vmax var(--ground);
-  clip-path: inset(0 -100vmax);
+  clip-path: inset(calc(-1 * var(--gy) - 1px) calc(-1 * var(--gx) - 1px));
 }
 .bk-page--night, .bk-mini--night {
   --ink: var(--night-ink);
@@ -167,6 +180,9 @@ img, svg { display: block; max-width: 100%; }
 .bk-photo { position: relative; overflow: hidden; background: var(--night-2); }
 .bk-photo img { width: 100%; height: 100%; object-fit: cover; }
 .bk-photo--bleed { position: absolute; inset: 0; z-index: -1; }
+/* A sheet's own ground (photograph, drawn city, the two crossing lines) carries on into the space around it, to the window's edges. */
+.bk-page > .bk-photo--bleed { inset: calc(-1 * var(--gy)) calc(-1 * var(--gx)); }
+.bk-page > svg.cty { overflow: visible; }
 /* A place under text gets one transparent layer that greys it: light, mid or dark. People never get one. */
 .bk-photo--scrim img { filter: grayscale(.85) contrast(1.05); }
 .bk-photo--grey img { filter: none; }
@@ -186,6 +202,11 @@ img, svg { display: block; max-width: 100%; }
 .bk-cross__h {
   position: absolute; inset-inline: 0; top: calc(var(--y) * var(--q)); height: var(--line-w); transform-origin: 0 50%;
   background: linear-gradient(to right, var(--works) calc(var(--x) * var(--q)), color-mix(in srgb, var(--night-ink) 34%, transparent) calc(var(--x) * var(--q) + var(--switch-blend)));
+}
+.bk-page > .bk-cross > .bk-cross__v { inset-block: calc(-1 * var(--gy)); transform-origin: 50% var(--gy); }
+.bk-page > .bk-cross > .bk-cross__h {
+  inset-inline: calc(-1 * var(--gx)); transform-origin: var(--gx) 50%;
+  background: linear-gradient(to right, var(--works) calc(var(--gx) + var(--x) * var(--q)), color-mix(in srgb, var(--night-ink) 34%, transparent) calc(var(--gx) + var(--x) * var(--q) + var(--switch-blend)));
 }
 .bk-cross__dot { position: absolute; left: calc(var(--x) * var(--q)); top: calc(var(--y) * var(--q)); width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2 + var(--line-w) / 2) calc(var(--dot) / -2 + var(--hair) / 2); border-radius: 50%; background: var(--works); }
 
@@ -284,6 +305,15 @@ img, svg { display: block; max-width: 100%; }
   position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; --cty-wall: var(--night-deep);
   background: linear-gradient(to right, var(--night) 12%, color-mix(in srgb, var(--night) 70%, transparent) 46%, transparent 64%);
   -webkit-mask-image: linear-gradient(104deg, #000 34%, transparent 63%); mask-image: linear-gradient(104deg, #000 34%, transparent 63%);
+}
+/* Where the window is wider than the sheet, the drawing would stop in a hard edge at the sheet's side: it fades out there instead. */
+@media screen and (min-width: 1100px) and (min-height: 600px) {
+  .bk-cover__city {
+    -webkit-mask-image: linear-gradient(104deg, #000 34%, transparent 63%), linear-gradient(to right, transparent, #000 calc(min(var(--gx), 1px) * 140));
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(104deg, #000 34%, transparent 63%), linear-gradient(to right, transparent, #000 calc(min(var(--gx), 1px) * 140));
+    mask-composite: intersect;
+  }
 }
 /* The book's name stands up with a shallow shadow of itself, in the night: Rubik Black is heavy enough that a deep or
    coloured extrusion turns into a slab. The orange stays the dot's alone. */
@@ -1074,8 +1104,8 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
  */
 .bk-veil { display: none; }
 .bk-loading .bk-veil {
-  --vw: min(100vw, 210svh); --vu: calc(var(--vw) / 1280);
-  --vx: calc((100vw - var(--vw)) / 2 + 139 * var(--vu)); --vy: calc(603 * var(--vu));
+  --vh: calc(100svh - var(--wp-admin--admin-bar--height, 0px)); --vw: min(100vw, var(--vh) * 1280 / 720); --vu: calc(var(--vw) / 1280);
+  --vx: calc((100vw - var(--vw)) / 2 + 139 * var(--vu)); --vy: calc((var(--vh) - 720 * var(--vu)) / 2 + 603 * var(--vu));
   --v-hair: max(1px, var(--vu)); --v-line: max(1px, calc(2 * var(--vu))); --v-dot: max(8px, calc(12 * var(--vu)));
   display: block; position: fixed; inset: var(--wp-admin--admin-bar--height, 0px) 0 0; z-index: 100; overflow: hidden; /* under WordPress's bar, for whoever is signed in */
 }
@@ -1092,7 +1122,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-veil__dot { left: var(--vx); top: var(--vy); width: var(--v-dot); height: var(--v-dot); margin: calc(var(--v-dot) / -2); border-radius: 50%; background: var(--works); transform: scale(0); }
 .bk-veil__o { left: var(--vx); top: var(--vy); width: max(44px, calc(64 * var(--vu))); height: max(44px, calc(64 * var(--vu))); margin: calc(max(44px, 64 * var(--vu)) / -2); overflow: visible; }
 /* The logo stands where the cover has it, so it never moves: only the ground behind it opens. */
-.bk-veil__logo { position: absolute; top: calc(52 * var(--vu)); right: calc((100vw - var(--vw)) / 2 + 67 * var(--vu)); animation: bk-veil-in .9s var(--ease-out) both; }
+.bk-veil__logo { position: absolute; top: calc((var(--vh) - 720 * var(--vu)) / 2 + 52 * var(--vu)); right: calc((100vw - var(--vw)) / 2 + 67 * var(--vu)); animation: bk-veil-in .9s var(--ease-out) both; }
 .bk-veil__logo .logo { --logo-w: calc(150 * var(--vu)); }
 @keyframes bk-veil-in { from { opacity: 0; } }
 .bk-veil__o path { fill: none; stroke: var(--logo-grey); stroke-width: 4; opacity: .28; animation: bk-veil-turn 1.4s linear infinite; }
@@ -1103,9 +1133,9 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-veil__o path:nth-child(2) { animation-delay: -.35s; }
 .bk-veil.is-ready .bk-veil__o path { animation: none; }
 @keyframes bk-veil-turn { 0%, 100% { opacity: .28; } 20% { opacity: 1; } 60% { opacity: .28; } }
-@media (max-width: 1099px) {
+@media (max-width: 1099px), (max-height: 599px) {
   .bk-loading .bk-veil { --vx: 50vw; --vy: 50svh; --vu: 1px; }
-  .bk-veil__logo { right: max(20px, calc((100vw - 760px) / 2)); }
+  .bk-veil__logo { top: 52px; right: max(20px, calc((100vw - 760px) / 2)); }
 }
 
 /* ------------------------------------------------------------------ riso fields (src/fx/riso.js): print you can touch */
@@ -1160,12 +1190,12 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-route__page { position: absolute; top: 0; right: calc(100% - 6px); margin-top: -.5em; font: var(--fw-medium) 11px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--works); transition: opacity .25s var(--ease-out); }
 .bk-route:has(a:hover, a:focus-visible, a.is-flash) .bk-route__page, .bk-route.is-near .bk-route__page, .bk-route.is-tour .bk-route__page { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .bk-route.is-tour a::after { animation: none; } .bk-route a span { transition-delay: 0s !important; } }
-@media (max-width: 1099px) { .bk-route { display: none; } }
+@media (max-width: 1099px), (max-height: 599px) { .bk-route { display: none; } }
 
 /* Under 1100px there is no room for the line, so the same stops fold into one round button at the bottom corner:
    its ring turns orange as far as you have come, and a tap opens the list of chapters (main.js). */
 .bk-jump, .bk-menu:not([open]) { display: none; }
-@media screen and (max-width: 1099px) {
+@media screen and (max-width: 1099px), screen and (max-height: 599px) {
   .bk-jump {
     position: fixed; z-index: 20; inset-inline-start: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: block;
     width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--night-2); color: var(--night-ink); cursor: pointer;
@@ -1279,7 +1309,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-build__legend p { font-size: calc(15 * var(--u)); line-height: 1.45; color: var(--muted); }
 .bk-build__legend b { font-family: var(--font-display); color: var(--ink); }
 
-@media screen and (max-width: 1099px) {
+@media screen and (max-width: 1099px), screen and (max-height: 599px) {
   .bk-street > .bk-head, .bk-meet > .bk-head, .bk-build > .bk-head, .bk-build__legend, .bk-mailsign > .bk-head, .bk-mailsign > .bk-rules { margin-inline-end: 0; }
   .bk-mail { position: relative; inset: auto; order: 1; width: auto; margin: 24px 0 0; }
   .bk-mailsign > .bk-rules { order: 2; margin-top: 20px; }
@@ -1308,11 +1338,11 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 
 /* ------------------------------------------------------------------ phones: the sheet lets go of its height and reflows */
 
-@media screen and (max-width: 1099px) {
+@media screen and (max-width: 1099px), screen and (max-height: 599px) {
   /* The reading column is at most 760px and centred; --m is the side margin, so whatever bleeds still reaches the edges. */
   .bk-page {
-    box-shadow: none; clip-path: none;
-    --w: 100cqw; --u: 1px; --m: max(20px, calc((100cqw - 760px) / 2)); --col: calc(100cqw - 2 * var(--m));
+    box-shadow: none; clip-path: none; margin-block: 0; overflow: hidden;
+    --w: 100cqw; --u: 1px; --gx: 0px; --gy: 0px; --m: max(20px, calc((100cqw - 760px) / 2)); --col: calc(100cqw - 2 * var(--m));
     --fs-kicker: 14px; --fs-title: 44px; --fs-lede: 18px; --fs-h3: 19px; --fs-p: 16px; --fs-cap: 14px;
     height: auto; min-height: 0; padding: 40px var(--m) 0; gap: 0;
   }
@@ -1495,6 +1525,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   html, body { background: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .bk-book { display: block; }
-  .bk-page { --w: 1280px; margin: 0; box-shadow: none; clip-path: none; break-after: page; break-inside: avoid; }
+  .bk-page { --w: 1280px; --gx: 0px; --gy: 0px; margin: 0; box-shadow: none; clip-path: none; break-after: page; break-inside: avoid; }
   .bk-riso, .bk-route, .bk-veil, .bk-get, .bk-again, .bk-icons__grid a i { display: none !important; }
 }
