@@ -53,13 +53,15 @@ img, svg { display: block; max-width: 100%; }
  * On screen the sheets follow one another down an ordinary page, and each one fits the window whole, the way a
  * slide fits a projector (LOG, 14.12.2026: "100vh, equal space left and right, top and bottom"). The sheet is as
  * large as the window allows at 16:9 and sits in its middle: --gx is the space on each side, --gy above and below.
+ * Both are at least --frame (LOG, 17.12.2026: nothing sits against the window's edge), so no word touches the window.
  * Its ground carries on into that space, and a photograph that bleeds bleeds into it too, so the window is one
  * picture with the sheet's 1280x720 drawing centred in it. Ctrl+ makes the window smaller in CSS pixels, so the
  * sheet stays whole at any zoom; past the breakpoint below, the sheets reflow and the type grows with the zoom.
  */
 .bk-page {
   --avail: calc(100svh - var(--wp-admin--admin-bar--height, 0px)); /* under WordPress's bar, for whoever is signed in */
-  --w: min(100cqw, var(--avail) * 1280 / 720);
+  --frame: clamp(16px, 3.5vmin, 44px); /* the least space between the drawing and the window, on every side */
+  --w: min(100cqw - 2 * var(--frame), (var(--avail) - 2 * var(--frame)) * 1280 / 720);
   --u: calc(var(--w) / 1280);
   --gx: calc((100cqw - var(--w)) / 2);
   --gy: max(0px, (var(--avail) - 720 * var(--u)) / 2);
@@ -113,6 +115,7 @@ img, svg { display: block; max-width: 100%; }
   --fs-h3: calc(20 * var(--q));
   --fs-p: calc(16 * var(--q));
   --fs-cap: calc(14 * var(--q));
+  --gap-head: calc(24 * var(--q));
 }
 
 /* The head: the chapter's label, the headline closed by the page's one orange dot, one sentence. */
@@ -152,8 +155,8 @@ img, svg { display: block; max-width: 100%; }
   font: var(--fw-medium) calc(12 * var(--u))/1 var(--font-display); color: var(--muted);
 }
 .bk-folio::before {
-  content: ''; position: absolute; top: 0; inset-inline: calc(-1 * var(--m)); height: var(--line-w);
-  background: linear-gradient(to left, var(--works) calc(var(--m) + (100% - 2 * var(--m)) * var(--p)), var(--rule) calc(var(--m) + (100% - 2 * var(--m)) * var(--p) + var(--switch-blend)));
+  content: ''; position: absolute; top: 0; inset-inline: calc(-1 * (var(--m) + var(--gx))); height: var(--line-w); /* on to the window's edge */
+  background: linear-gradient(to left, var(--works) calc(var(--gx) + var(--m) + (100% - 2 * (var(--m) + var(--gx))) * var(--p)), var(--rule) calc(var(--gx) + var(--m) + (100% - 2 * (var(--m) + var(--gx))) * var(--p) + var(--switch-blend)));
 }
 .bk-folio .logo { --logo-w: calc(48 * var(--u)); min-width: 0; margin-inline-start: auto; }
 .bk-folio__o .bk-quarters { width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
@@ -174,6 +177,13 @@ img, svg { display: block; max-width: 100%; }
 
 /* A structural line: in the flow, bleeding past the margins to both edges. */
 .bk-line { display: block; flex: none; height: var(--line-w); margin-inline: calc(-1 * var(--m)); background: var(--line); transform-origin: right center; }
+/* A line that runs to the sheet's edge runs on to the window's (--gx), so on a wide window it doesn't stop short in the ground. */
+.bk-page > .bk-line, .bk-page > * > .bk-line { margin-inline: calc(-1 * (var(--m) + var(--gx))); }
+
+/* One distance from the head to whatever it heads, on every sheet (LOG, 17.12.2026: "everything runs on one
+   uniformity"). Only the sheets whose content is placed on purpose keep their own: the axis, the logo's anatomy, the
+   timeline, and the photo sheets whose words stand at the foot. */
+.bk-book .bk-page > .bk-head + :not(.bk-junction__road, .bk-anatomy__stage, .bk-timeline, .bk-folio) { margin-top: var(--gap-head); }
 
 /* ------------------------------------------------------------------ photographs */
 
@@ -363,7 +373,7 @@ img, svg { display: block; max-width: 100%; }
 .bk-vision__lead .bk-line { margin-bottom: calc(22 * var(--u)); background: var(--rule); }
 .bk-vision__idea { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(48 * var(--u)); margin-top: calc(4 * var(--u)); }
 .bk-statement--big { flex: none; margin: 0; max-width: none; font: var(--fw-headline) calc(132 * var(--u))/.9 var(--font-headline); letter-spacing: var(--track-headline); padding-bottom: .08em; white-space: nowrap; }
-.bk-vision__text { flex: 0 1 calc(360 * var(--u)); min-width: calc(300 * var(--u)); margin-bottom: calc(16 * var(--u)); font-size: calc(19 * var(--u)); color: var(--muted); text-wrap: pretty; }
+.bk-vision__text { flex: 0 1 calc(360 * var(--u)); min-width: 0; margin-bottom: calc(16 * var(--u)); font-size: calc(19 * var(--u)); /* it gives way to the big line, inside the margin */ color: var(--muted); text-wrap: pretty; }
 
 .bk-values .bk-rows, .bk-writing .bk-rows { margin-top: calc(34 * var(--u)); }
 .bk-values .bk-rows li { padding-block: calc(21 * var(--u)); }
@@ -452,6 +462,8 @@ img, svg { display: block; max-width: 100%; }
 .bk-logo__clear .logo { --logo-w: calc(150 * var(--u)); }
 .bk-logo__versions li > :not(.bk-frame), .bk-wrong__grid li > :not(.bk-frame) { padding-inline: calc(22 * var(--u)); }
 .bk-logo__versions li:first-child > :not(.bk-frame), .bk-wrong__grid li:first-child > :not(.bk-frame) { padding-inline-start: var(--m); }
+/* The words under the last panel keep the sheet's margin too: the panels run to the edge, the text never does. */
+.bk-logo__versions li:last-child > :not(.bk-frame), .bk-wrong__grid li:last-child > :not(.bk-frame) { padding-inline-end: var(--m); }
 .bk-wrong__case { height: calc(260 * var(--u)); background: var(--paper); }
 .bk-wrong__grid li:nth-child(even) .bk-wrong__case { background: none; box-shadow: inset 0 calc(-1 * var(--hair)) 0 var(--rule), inset 0 var(--hair) 0 var(--rule); }
 .bk-wrong__case .logo { --logo-w: calc(190 * var(--u)); }
@@ -472,6 +484,7 @@ img, svg { display: block; max-width: 100%; }
 .bk-bands { display: flex; height: calc(280 * var(--u)); margin: calc(26 * var(--u)) calc(-1 * var(--m)) 0; }
 .bk-band { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; overflow: hidden; background: var(--sw); color: var(--on); }
 .bk-band figcaption { display: grid; gap: calc(2 * var(--u)); padding: calc(18 * var(--u)); min-width: calc(190 * var(--u)); line-height: 1.25; }
+.bk-band:first-child figcaption { padding-inline-start: var(--m); min-width: calc(var(--m) + 172 * var(--u)); } /* the first band's words start at the margin, like every other line of text */
 .bk-band b { font: var(--fw-subhead) calc(26 * var(--u))/1.1 var(--font-display); letter-spacing: var(--track-heading); }
 .bk-band__hex { font: var(--fw-light) calc(22 * var(--u))/1.2 var(--font-figure); font-variant-numeric: tabular-nums; direction: ltr; justify-self: start; }
 .bk-band__role { font-size: var(--fs-cap); opacity: .82; }
@@ -509,7 +522,7 @@ img, svg { display: block; max-width: 100%; }
    row's rule runs the full width, so the levels and the numbers read along the same lines. */
 .bk-scale { width: 100%; margin-top: calc(14 * var(--u)); border-collapse: collapse; }
 .bk-scale thead th { padding-bottom: calc(8 * var(--u)); border-bottom: var(--line-w) solid var(--ink); font: var(--fw-medium) var(--fs-cap)/1 var(--font-display); color: var(--muted); text-align: start; white-space: nowrap; }
-.bk-scale td, .bk-scale tbody th { padding-block: calc(4 * var(--u)); border-bottom: var(--hair) solid var(--rule); vertical-align: middle; text-align: start; }
+.bk-scale td, .bk-scale tbody th { padding-block: calc(3 * var(--u)); border-bottom: var(--hair) solid var(--rule); vertical-align: middle; text-align: start; }
 .bk-scale th + *, .bk-scale td + * { padding-inline-start: calc(20 * var(--u)); }
 .bk-scale__tag { width: calc(118 * var(--u)); font: var(--fw-medium) var(--fs-cap)/1.25 var(--font-display); color: var(--muted); }
 .bk-scale__tag b, .bk-scale__tag span { display: block; }
@@ -796,11 +809,12 @@ img, svg { display: block; max-width: 100%; }
 .bk-numbers__spec { display: grid; align-content: end; height: calc(150 * var(--u)); margin-bottom: calc(16 * var(--u)); border-bottom: var(--hair) solid var(--rule); font-variant-numeric: tabular-nums; }
 .bk-numbers__spec--big b { font: var(--fw-light) calc(118 * var(--u))/.86 var(--font-figure); letter-spacing: var(--track-figure); color: var(--works-deep); }
 .bk-numbers__spec--big span { padding-block: calc(10 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--u)); color: var(--muted); }
-.bk-numbers__spec--list li { display: flex; align-items: baseline; gap: calc(14 * var(--u)); padding-block: calc(9 * var(--u)); border-top: var(--hair) solid var(--rule); font: var(--fw-bold) calc(17 * var(--u))/1 var(--font-display); }
+.bk-numbers__spec--list li { display: flex; align-items: center; gap: calc(14 * var(--u)); height: calc(50 * var(--u)); padding-block: 0; border-top: var(--hair) solid var(--rule); font: var(--fw-bold) calc(17 * var(--u))/1 var(--font-display); }
 .bk-numbers__spec--list i { font: var(--fw-light) calc(24 * var(--u))/1 var(--font-figure); font-style: normal; letter-spacing: var(--track-figure); color: var(--muted); }
 .bk-numbers__spec--list .is-on i { color: var(--works-deep); }
 table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse; }
-.bk-numbers__spec--table th, .bk-numbers__spec--table td { padding-block: calc(9 * var(--u)); border-top: var(--hair) solid var(--rule); }
+.bk-numbers__spec--table th, .bk-numbers__spec--table td { height: calc(50 * var(--u)); padding-block: 0; border-top: var(--hair) solid var(--rule); vertical-align: middle; }
+/* The list and the table have rows of one height, so their lines meet across the columns. */
 .bk-numbers__spec--table th { font: var(--fw-bold) calc(16 * var(--u))/1 var(--font-display); text-align: start; }
 .bk-numbers__spec--table td { font: var(--fw-light) calc(24 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); text-align: end; }
 .bk-numbers__spec--axis { position: relative; }
@@ -814,7 +828,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-footers > li:first-child { width: calc(602 * var(--u)); }
 .bk-footers > li:last-child { display: grid; grid-template-columns: auto calc(220 * var(--u)); column-gap: calc(24 * var(--u)); align-items: end; }
 .bk-footers > li:last-child > .bk-mini { grid-row: span 2; }
-.bk-footers .bk-rules { margin-top: calc(18 * var(--u)); }
+.bk-footers .bk-rules { margin-top: calc(10 * var(--u)); }
 .bk-footers h3 { margin-top: calc(10 * var(--u)); }
 .bk-footers .bk-mini--letter { box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) color-mix(in srgb, var(--night) 14%, transparent), inset 0 0 0 var(--hair) var(--rule); }
 
@@ -824,6 +838,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-minis h3 { margin-block: calc(12 * var(--u)) calc(4 * var(--u)); }
 .bk-minis li > p { max-width: calc(380 * var(--u)); }
 .bk-minis--2 li > p { max-width: calc(560 * var(--u)); margin-top: calc(4 * var(--u)); }
+.bk-minis--tight { row-gap: calc(8 * var(--u)); } /* six slides and their names fit above the folio */
 .bk-minis--tight h3 { margin-block: calc(8 * var(--u)) 0; font-size: calc(15 * var(--u)); }
 .bk-minis h3 i { font: var(--fw-light) 1em/1 var(--font-figure); font-style: normal; color: var(--muted); margin-inline-end: .4em; }
 
@@ -860,7 +875,7 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-when__table { margin-top: calc(18 * var(--u)); }
 .bk-when__table tbody th { width: 26%; }
 .bk-when__table td:first-of-type { width: 44%; color: var(--ink); }
-.bk-when__table td, .bk-when__table tbody th { padding-block: calc(7 * var(--u)); }
+.bk-when__table td, .bk-when__table tbody th { padding-block: calc(5 * var(--u)); }
 .bk-when__sample > .bk-quarters { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
 .bk-when__axis, .bk-when__pin { position: relative; display: block; width: 100%; height: 100%; }
 .bk-when__axis i { position: absolute; inset-inline: 0; top: 50%; height: var(--line-w); background: var(--ink); }
@@ -932,6 +947,9 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-timeline__line { position: absolute; inset-inline: calc(-1 * var(--m)); top: calc(var(--tl-y) * var(--q) - var(--line-w) / 2); height: var(--line-w); transform-origin: 100% 50%;
   background: linear-gradient(to right, var(--works) calc(var(--m) + (100% - 2 * var(--m)) * .125), var(--rule) calc(var(--m) + (100% - 2 * var(--m)) * .125 + var(--switch-blend))); }
 .bk-mini .bk-timeline__line { inset-inline: 0; }
+/* On the sheet the axis runs on to the window's edge, like every line that reaches the sheet's. */
+.bk-page > .bk-timeline > .bk-timeline__line { inset-inline: calc(-1 * (var(--m) + var(--gx)));
+  background: linear-gradient(to right, var(--works) calc(var(--gx) + var(--m) + (100% - 2 * (var(--m) + var(--gx))) * .125), var(--rule) calc(var(--gx) + var(--m) + (100% - 2 * (var(--m) + var(--gx))) * .125 + var(--switch-blend))); }
 .bk-timeline ol { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
 .bk-timeline li { display: grid; grid-template-rows: calc(58 * var(--q)) calc(46 * var(--q)) calc(28 * var(--q)) auto; justify-items: center; }
 .bk-timeline__count { display: flex; align-items: baseline; gap: calc(6 * var(--q)); font-size: calc(14 * var(--q)); color: var(--muted); }
@@ -965,13 +983,12 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
 .bk-map__fig .cty { width: 100%; height: 100%; --cty-wall: var(--night-deep); --cty-roof: var(--night); }
 /* The sheet's margin, as the map prints it: where we are on the Israeli grid, and at what scale. */
 /* The sheet's margins, as on a survey sheet: the grid reference and the scale, on glass so they read over the city. */
-.bk-map__grid, .bk-map__scale { position: absolute; z-index: 1; left: calc(24 * var(--u)); margin: 0; padding: calc(12 * var(--u)) calc(16 * var(--u)); border-radius: calc(14 * var(--u)); color: var(--night-ink); direction: ltr; text-align: left; }
-.bk-map__grid { top: calc(24 * var(--u)); display: grid; gap: calc(8 * var(--u)); }
+.bk-map__grid, .bk-map__scale { position: absolute; z-index: 1; left: var(--m); margin: 0; padding: calc(12 * var(--u)) calc(16 * var(--u)); border-radius: calc(14 * var(--u)); color: var(--night-ink); direction: ltr; text-align: left; }
+.bk-map__grid { top: calc(40 * var(--u)); display: grid; gap: calc(8 * var(--u)); }
 .bk-map__grid b { font: var(--fw-light) calc(21 * var(--u))/1 var(--font-figure); letter-spacing: var(--track-figure); font-variant-numeric: tabular-nums; }
 .bk-map__grid span, .bk-map__scale span { font: var(--fw-medium) calc(14 * var(--u))/1 var(--font-display); color: var(--night-ink); direction: rtl; }
-.bk-map__scale { bottom: calc(24 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
+.bk-map__scale { bottom: calc(40 * var(--u)); display: grid; gap: calc(8 * var(--u)); justify-items: start; }
 .bk-map__scale i { display: block; width: calc(var(--len) / 742 * 100cqw); height: calc(6 * var(--u)); border: var(--hair) solid var(--night-ink); border-top: 0; }
-.bk-map .bk-title { font-size: calc(60 * var(--u)); }
 .bk-map .bk-rules { margin-top: calc(18 * var(--u)); }
 .bk-map .bk-rules li { padding-block: calc(9 * var(--u)); }
 .bk-map .bk-rules li::before { top: calc(9 * var(--u) + .72em - 4 * var(--u)); }
@@ -1237,7 +1254,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
  */
 .bk-street { --panel: 786; }
 .bk-street > .bk-head { margin-inline-end: calc((var(--panel) - 67) * var(--u)); }
-.bk-street .bk-title { font-size: calc(60 * var(--u)); }
 .bk-street__fig { position: absolute; inset-block: 0; left: 0; z-index: 0; width: calc(742 * var(--u)); margin: 0; overflow: hidden; background: var(--night-2); container-type: inline-size; --k: calc(100cqw / 742); }
 .bk-street__photo { position: absolute; inset: 0; }
 .bk-street__photo img { object-position: 37.3% 50%; }
@@ -1271,9 +1287,8 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
  */
 .bk-meet { --px: 933; --py: 284; }
 .bk-meet > .bk-head { margin-inline-end: calc(560 * var(--u)); }
-.bk-meet .bk-title { font-size: calc(60 * var(--u)); }
 .bk-meet__place { position: absolute; inset: 0; z-index: -1; margin: 0; container-type: inline-size; --k: calc(100cqw / 1280); }
-.bk-meet__aerial { position: absolute; inset: 0; }
+.bk-meet__aerial { position: absolute; inset: calc(-1 * var(--gy)) calc(-1 * var(--gx)); } /* the place runs on to the window's edge, like every bleed */
 .bk-meet__aerial img { object-position: 70% 50%; }
 .bk-meet__ring { position: absolute; left: calc((var(--x) - var(--r)) * var(--k)); top: calc((var(--y) - var(--r)) * var(--k)); width: calc(2 * var(--r) * var(--k)); aspect-ratio: 1; border: var(--line-w) solid var(--night-ink); border-radius: 50%; }
 .bk-meet__line { position: absolute; left: calc((var(--x) + var(--r)) * var(--k)); top: calc(var(--y) * var(--k)); width: calc((var(--px) - var(--x) - var(--r)) * var(--k)); height: var(--line-w); background: var(--night-ink); transform-origin: left; }
@@ -1291,7 +1306,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
  * in the space the legend leaves.
  */
 .bk-build > .bk-head, .bk-build__legend { margin-inline-end: calc((736 - 67) * var(--u)); }
-.bk-build .bk-title { font-size: calc(60 * var(--u)); }
 .bk-build__fig { position: absolute; inset-block: 0; left: calc(56 * var(--u)); z-index: 0; width: calc(580 * var(--u)); margin: 0; }
 .bk-build__fig > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .bk-build__grid path { fill: none; stroke: var(--night-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -1317,7 +1331,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-mail__head, .bk-mail__body { padding-inline: 20px; }
   .bk-sig__contact p { display: grid; gap: 4px; }
   .bk-sig__contact p > * + * { padding-inline-start: 0; border-inline-start: 0; }
-  :is(.bk-street, .bk-meet, .bk-build) .bk-title { font-size: var(--fs-title); }
   .bk-street__fig, .bk-build__fig { position: relative; inset: auto; order: 1; width: auto; margin: 28px calc(-1 * var(--m)) 0; }
   .bk-street__fig { aspect-ratio: 742 / 720; }
   .bk-build__fig { aspect-ratio: 580 / 720; }
@@ -1490,7 +1503,6 @@ table.bk-numbers__spec { display: table; width: 100%; border-collapse: collapse;
   .bk-map__fig { position: relative; inset: auto; order: 1; width: auto; aspect-ratio: 742 / 720; margin: 28px calc(-1 * var(--m)) 0; }
   .bk-map .bk-rules { order: 2; }
   .bk-map .bk-folio { order: 3; }
-  .bk-map .bk-title { font-size: var(--fs-title); }
 }
 /* On a phone the map is half its drawn size, so what is written on it is set twice as large. */
 @media screen and (max-width: 639px) {
